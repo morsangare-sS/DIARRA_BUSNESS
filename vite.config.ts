@@ -5,6 +5,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: '/DIARRA_BUSINESS/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
