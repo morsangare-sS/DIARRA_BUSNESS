@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="debAmber" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d97706" />
+      <stop offset="50%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" ry="14" fill="url(#debAmber)" />
+  <path
+    d="M36.5 9L15 35.5h14.5L27.5 55L49 28.5H34.5L36.5 9Z"
+    fill="#020617"
+    stroke="#020617"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+</svg>
