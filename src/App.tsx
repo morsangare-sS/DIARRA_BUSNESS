@@ -5,7 +5,6 @@ import { Footer } from './components/layout/Footer';
 import { WhatsAppButton } from './components/common/WhatsAppButton';
 import { TechnicalSpecModal } from './components/common/TechnicalSpecModal';
 import { ProductComparisonModal } from './components/common/ProductComparisonModal';
-import { ClientAuthModal } from './components/common/ClientAuthModal';
 import { SunLuminCatalogModal } from './components/common/SunLuminCatalogModal';
 import { PageBackBar } from './components/common/PageBackBar';
 import { DiscussionChoiceModal } from './components/common/DiscussionChoiceModal';
@@ -22,13 +21,12 @@ import { QuoteRequestView } from './components/views/QuoteRequestView';
 import { NewsView } from './components/views/NewsView';
 import { ContactView } from './components/views/ContactView';
 import { AccountView } from './components/views/AccountView';
-import { CartCheckoutView } from './components/views/CartCheckoutView';
 import { CGVView, PrivacyView, DeliveryPolicyView } from './components/views/LegalViews';
 import { AdminView } from './components/views/AdminView';
 import { ArchitectureDocView } from './components/views/ArchitectureDocView';
 
 const MainContent: React.FC = () => {
-  const { activeTab, toastMessage } = useApp();
+  const { activeTab, toastMessage, isAdminAuthenticated } = useApp();
 
   const renderView = () => {
     switch (activeTab) {
@@ -37,15 +35,15 @@ const MainContent: React.FC = () => {
       case 'a-propos':
         return <AboutView />;
       case 'eclairage-solaire':
-        return <CategoryPageView categoryKey="eclairage-solaire" />;
+        return <CategoryPageView key="eclairage-solaire" categoryKey="eclairage-solaire" />;
       case 'eclairage-electrique':
-        return <CategoryPageView categoryKey="eclairage-electrique" />;
+        return <CategoryPageView key="eclairage-electrique" categoryKey="eclairage-electrique" />;
       case 'pompage-solaire':
-        return <CategoryPageView categoryKey="pompage-solaire" />;
+        return <CategoryPageView key="pompage-solaire" categoryKey="pompage-solaire" />;
       case 'kits-solaires':
-        return <CategoryPageView categoryKey="kits-solaires" />;
+        return <CategoryPageView key="kits-solaires" categoryKey="kits-solaires" />;
       case 'composants-solaires':
-        return <CategoryPageView categoryKey="composants-solaires" />;
+        return <CategoryPageView key="composants-solaires" categoryKey="composants-solaires" />;
       case 'services':
         return <ServicesView />;
       case 'realisations':
@@ -61,7 +59,7 @@ const MainContent: React.FC = () => {
       case 'compte':
         return <AccountView />;
       case 'panier':
-        return <CartCheckoutView />;
+        return <ShopView />;
       case 'cgv':
         return <CGVView />;
       case 'confidentialite':
@@ -85,10 +83,9 @@ const MainContent: React.FC = () => {
         {renderView()}
       </main>
       <Footer />
-      <WhatsAppButton />
+      {activeTab !== 'admin' && !isAdminAuthenticated && <WhatsAppButton />}
       <TechnicalSpecModal />
       <ProductComparisonModal />
-      <ClientAuthModal />
       <SunLuminCatalogModal />
       <DiscussionChoiceModal />
       <ProductDiscussionModal />

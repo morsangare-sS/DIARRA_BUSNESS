@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { MessageCircle, X, Send } from 'lucide-react';
+import { X, Send } from 'lucide-react';
+import { WhatsAppLogoIcon } from './BrandChannelIcons';
 
 export const WhatsAppButton: React.FC = () => {
   const { selectedCountry } = useApp();
@@ -25,19 +26,18 @@ export const WhatsAppButton: React.FC = () => {
     );
   }, [locationLabel]);
 
-  const phoneNumbers: Record<string, string> = {
-    'Sénégal': '221771149539',
-    'Bénin': '22997000000',
-    'Togo': '22890000000',
-    'Sous-Région': '221771149539'
-  };
-
-  const currentPhone = phoneNumbers[selectedCountry] || '221771149539';
+  const currentPhone = '221771149539';
 
   const handleSend = () => {
     const encoded = encodeURIComponent(customMessage);
     const url = `https://wa.me/${currentPhone}?text=${encoded}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
     setIsOpen(false);
   };
 
@@ -47,9 +47,7 @@ export const WhatsAppButton: React.FC = () => {
         <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-80 p-4 mb-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-sm">
-                WA
-              </div>
+              <WhatsAppLogoIcon className="w-8 h-8 rounded-lg shadow-xs" />
               <div>
                 <p className="text-xs font-bold text-slate-900">Conseiller Commercial WhatsApp</p>
                 <p className="text-[11px] text-slate-500">
@@ -83,6 +81,7 @@ export const WhatsAppButton: React.FC = () => {
             onClick={handleSend}
             className="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-medium text-xs rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm"
           >
+            <WhatsAppLogoIcon className="w-4 h-4 rounded-sm" />
             <Send className="w-3.5 h-3.5" />
             <span>Ouvrir WhatsApp (+{currentPhone})</span>
           </button>
@@ -91,11 +90,11 @@ export const WhatsAppButton: React.FC = () => {
 
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-13 h-13 rounded-full bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white flex items-center justify-center shadow-lg hover:shadow-xl transition-all hover:scale-105 group"
+        className="w-13 h-13 rounded-2xl bg-[#00c83b] hover:scale-105 active:scale-95 flex items-center justify-center shadow-lg hover:shadow-xl transition-all overflow-hidden group border border-emerald-400/40"
         aria-label="Contacter sur WhatsApp"
         title="Discuter sur WhatsApp avec un ingénieur"
       >
-        <MessageCircle className="w-6 h-6 text-white" />
+        <WhatsAppLogoIcon className="w-13 h-13 rounded-2xl" />
       </button>
     </div>
   );

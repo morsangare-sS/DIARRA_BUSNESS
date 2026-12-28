@@ -31,9 +31,9 @@ export const CGVView: React.FC = () => {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-bold text-slate-900 text-sm">3. Tarifs et Modalités de Règlement</h2>
+          <h2 className="font-bold text-slate-900 text-sm">3. Demandes Produits &amp; Modalités Commerciales</h2>
           <p>
-            Les prix sont libellés en Francs CFA (XOF). Les paiements en ligne sont effectués par des canaux sécurisés agréés (Wave, Orange Money, Moov Money, MTN Mobile Money, Carte Bancaire Visa/Mastercard). Pour les marchés publics et comptes professionnels, un acompte à la commande de 50% peut être exigé, le solde étant réglable à la livraison ou à la mise en service.
+            Les tarifs, disponibilités et modalités de règlement sont établis directement par la direction commerciale et administrative de DIARRA ENERGIE &amp; BUSINESS suite aux demandes transmises via WhatsApp (+221 77 114 95 39), Email (contact@diarraenergie.com) ou Messagerie en ligne. Aucun paiement automatisé n&apos;est encaissé directement sur le catalogue client.
           </p>
         </section>
 
@@ -69,9 +69,9 @@ export const PrivacyView: React.FC = () => {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-bold text-slate-900 text-sm">2. Sécurité des Paiements</h2>
+          <h2 className="font-bold text-slate-900 text-sm">2. Confidentialité des Échanges Directs</h2>
           <p>
-            Conformément aux normes et protocoles de sécurité bancaire, <strong>aucune coordonnée bancaire ni donnée sensible de paiement n'est stockée</strong> sur les serveurs du site. Les transactions transitent exclusivement par les passerelles bancaires et les opérateurs de Mobile Money certifiés.
+            Aucune coordonnée bancaire ni donnée de paiement en ligne n'est collectée sur le site. Toutes vos demandes de produits, fiches techniques et devis sont traitées confidentiellement en direct par l'administration via WhatsApp, Email ou messagerie en ligne sécurisée.
           </p>
         </section>
 

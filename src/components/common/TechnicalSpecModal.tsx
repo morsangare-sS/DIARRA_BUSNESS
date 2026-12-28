@@ -3,13 +3,7 @@ import { useApp } from '../../context/AppContext';
 import {
   X,
   FileDown,
-  ShoppingCart,
-  FileText,
-  Shield,
-  CheckCircle,
-  Share2,
   Printer,
-  ChevronRight,
   Zap,
   Wrench,
   ShieldCheck,
@@ -18,27 +12,41 @@ import {
   Sun,
   MapPin,
   BatteryCharging,
-  Cpu,
   Layers,
-  MessageCircle
+  MessageCircle,
+  Heart
 } from 'lucide-react';
+import { EmailLogoIcon, WhatsAppLogoIcon } from './BrandChannelIcons';
 
 export const TechnicalSpecModal: React.FC = () => {
   const {
     specModalProduct,
     setSpecModalProduct,
-    addToCart,
-    setActiveTab,
-    formatPrice,
     showToast,
-    openDiscussionModal
+    openDiscussionModal,
+    isFavorite,
+    toggleFavorite,
+    isAdminAuthenticated
   } = useApp();
 
   const [quantity, setQuantity] = useState(1);
-
-  if (!specModalProduct) return null;
+  const [activeModalImage, setActiveModalImage] = useState<string>('');
 
   const product = specModalProduct;
+
+  const allImages = React.useMemo(() => {
+    if (!product) return [];
+    const list = [product.imagePrincipale, ...(product.galerie || [])].filter(Boolean);
+    return Array.from(new Set(list));
+  }, [product]);
+
+  React.useEffect(() => {
+    if (product) {
+      setActiveModalImage(product.imagePrincipale);
+    }
+  }, [product]);
+
+  if (!specModalProduct || !product) return null;
 
   const handlePrint = () => {
     window.print();
@@ -63,6 +71,23 @@ export const TechnicalSpecModal: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            {!isAdminAuthenticated && (
+              <button
+                type="button"
+                onClick={() => toggleFavorite(product)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer border ${
+                  isFavorite(product.id)
+                    ? 'bg-rose-500 text-white border-rose-500 hover:bg-rose-600'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200'
+                }`}
+                title={isFavorite(product.id) ? 'Retirer de mes favoris' : "Ajouter aux favoris (J'aime)"}
+              >
+                <Heart className={`w-3.5 h-3.5 ${isFavorite(product.id) ? 'fill-white text-white' : ''}`} />
+                <span className="hidden sm:inline">
+                  {isFavorite(product.id) ? 'Aimé' : "J'aime"}
+                </span>
+              </button>
+            )}
             <button
               onClick={handlePrint}
               className="p-2 text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-100 transition-colors"
@@ -91,12 +116,59 @@ export const TechnicalSpecModal: React.FC = () => {
         <div className="p-6 sm:p-8 space-y-8">
           {/* Top Section: Media + Commercial Summary */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-            <div className="aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-              <img
-                src={product.imagePrincipale}
-                alt={product.nom}
-                className="w-full h-full object-cover"
-              />
+            {/* Multi-interface Gallery Display */}
+            <div className="space-y-3">
+              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 flex items-center justify-center p-2 shadow-xs">
+                <img
+                  src={activeModalImage || product.imagePrincipale}
+                  alt={product.nom}
+                  className="w-full h-full object-contain"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (product.imagePrincipale && !target.src.includes('fallbacked')) {
+                      const filename = product.imagePrincipale.split('/').pop();
+                      if (filename) {
+                        target.src = `./images/${filename}?fallbacked=1`;
+                      }
+                    }
+                  }}
+                />
+                {allImages.length > 1 && (
+                  <div className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+                    Vue {allImages.indexOf(activeModalImage || product.imagePrincipale) + 1} sur {allImages.length}
+                  </div>
+                )}
+              </div>
+
+              {/* Thumbnails of All Interfaces */}
+              {allImages.length > 1 && (
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                    Toutes les interfaces de l'équipement ({allImages.length}) :
+                  </span>
+                  <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+                    {allImages.map((img, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setActiveModalImage(img)}
+                        className={`aspect-square rounded-xl overflow-hidden border-2 transition-all p-1 bg-white ${
+                          (activeModalImage || product.imagePrincipale) === img
+                            ? 'border-amber-500 ring-2 ring-amber-400/40 shadow-xs'
+                            : 'border-slate-200 hover:border-slate-300 opacity-70 hover:opacity-100'
+                        }`}
+                        title={`Afficher l'interface n°${idx + 1}`}
+                      >
+                        <img
+                          src={img}
+                          alt={`Interface ${idx + 1}`}
+                          className="w-full h-full object-contain rounded-lg"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="space-y-4">
@@ -114,20 +186,14 @@ export const TechnicalSpecModal: React.FC = () => {
                 {product.descriptionDetaillee}
               </p>
 
-              {/* Price & Buying Module */}
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+              {/* Direct Admin Contact Module (No price / no online payment on client side) */}
+              <div className="p-4 bg-amber-50/70 rounded-xl border border-amber-200 space-y-3">
                 <div className="flex items-baseline justify-between">
                   <div>
-                    {product.estSurDevis ? (
-                      <span className="text-base font-bold text-amber-700">
-                        Tarif sur devis d'ingénierie
-                      </span>
-                    ) : (
-                      <span className="font-mono text-2xl font-extrabold text-slate-900">
-                        {formatPrice(product.prixFCFA)}
-                      </span>
-                    )}
-                    <span className="block text-xs text-slate-500 mt-0.5">
+                    <span className="text-sm font-bold text-slate-900">
+                      Commander ou demander ce produit auprès de l&apos;Admin
+                    </span>
+                    <span className="block text-xs text-slate-600 mt-0.5">
                       {product.stockDisponible > 0
                         ? `Disponible en stock (${product.stockDisponible} unités) · Expédition sous ${product.delaiLivraisonJours}j`
                         : 'Délai d’approvisionnement : 10 à 15 jours'}
@@ -135,64 +201,57 @@ export const TechnicalSpecModal: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap sm:flex-nowrap items-stretch gap-2.5 pt-2 w-full min-w-0">
-                  {!product.estSurDevis && (
-                    <div className="flex items-center border border-slate-300 rounded-lg bg-white shrink-0">
+                {!isAdminAuthenticated && (
+                  <>
+                    <div className="flex flex-wrap sm:flex-nowrap items-stretch gap-2.5 pt-1 w-full min-w-0">
+                      <div className="flex items-center border border-slate-300 rounded-lg bg-white shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                          className="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded-l-lg text-sm font-bold"
+                        >
+                          -
+                        </button>
+                        <span className="px-3 py-1.5 font-mono text-sm text-slate-900 font-semibold">
+                          {quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setQuantity(quantity + 1)}
+                          className="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded-r-lg text-sm font-bold"
+                        >
+                          +
+                        </button>
+                      </div>
+
                       <button
-                        onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                        className="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded-l-lg text-sm"
+                        type="button"
+                        onClick={() => {
+                          const targetProd = product;
+                          const chosenQty = quantity;
+                          setSpecModalProduct(null);
+                          openDiscussionModal(targetProd, chosenQty);
+                        }}
+                        className="flex-1 min-w-[200px] py-2.5 px-3 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm active:scale-95"
                       >
-                        -
-                      </button>
-                      <span className="px-3 py-1.5 font-mono text-sm text-slate-900 font-semibold">
-                        {quantity}
-                      </span>
-                      <button
-                        onClick={() => setQuantity(quantity + 1)}
-                        className="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded-r-lg text-sm"
-                      >
-                        +
+                        <MessageCircle className="w-4 h-4 shrink-0" />
+                        <span className="truncate">Contacter</span>
                       </button>
                     </div>
-                  )}
 
-                  {!product.estSurDevis ? (
-                    <button
-                      onClick={() => {
-                        addToCart(product, quantity);
-                        setSpecModalProduct(null);
-                      }}
-                      className="flex-1 min-w-[150px] py-2.5 px-3 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm active:scale-95"
-                    >
-                      <ShoppingCart className="w-4 h-4 shrink-0" />
-                      <span className="truncate">Ajouter au panier</span>
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => {
-                        setSpecModalProduct(null);
-                        setActiveTab('devis');
-                      }}
-                      className="flex-1 min-w-[150px] py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm rounded-lg flex items-center justify-center gap-2 transition-colors active:scale-95"
-                    >
-                      <FileText className="w-4 h-4 shrink-0" />
-                      <span className="truncate">Demander un devis</span>
-                    </button>
-                  )}
-
-                  {/* Bouton Discuter */}
-                  <button
-                    onClick={() => {
-                      setSpecModalProduct(null);
-                      openDiscussionModal(product);
-                    }}
-                    className="shrink-0 py-2.5 px-3.5 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-950 font-bold text-xs sm:text-sm rounded-lg border border-amber-400/80 flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95"
-                    title="Discuter en direct avec l'administration sur cet équipement"
-                  >
-                    <MessageCircle className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>Discuter</span>
-                  </button>
-                </div>
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 pt-1">
+                      <span className="inline-flex items-center gap-1.5">
+                        <WhatsAppLogoIcon className="w-4 h-4" />
+                        <span>WhatsApp +221 77 114 95 39</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <EmailLogoIcon className="w-4 h-4" />
+                        <span>contact@diarraenergie.com</span>
+                      </span>
+                      <span className="text-emerald-700 font-semibold">✓ Photo &amp; fiche envoyées automatiquement</span>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -680,21 +739,21 @@ export const TechnicalSpecModal: React.FC = () => {
             </div>
           </div>
 
-          {/* 4. Prix Applicables & Modalités Tarifaires */}
+          {/* 4. Modalités Commerciales & Contact Direct Administration */}
           <div className="space-y-3 bg-slate-900 text-white p-5 rounded-xl border border-slate-800">
             <div className="flex items-center gap-2 text-amber-400 font-semibold text-sm">
               <Tag className="w-4 h-4" />
-              <span>Prix Applicables & Conditions Commerciales Marchés Publics</span>
+              <span>Conditions Commerciales &amp; Accompagnement Marchés Publics</span>
             </div>
             <div className="space-y-2 text-xs text-slate-300">
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-800 pb-2">
-                <span className="text-slate-400">Tarif catalogue unitaire :</span>
-                <span className="text-amber-400 font-mono font-bold text-sm">
-                  {product.estSurDevis ? 'Sur devis quantitatif personnalisé' : `${formatPrice(product.prixFCFA)} TTC`}
+                <span className="text-slate-400">Tarification &amp; disponibilité :</span>
+                <span className="text-amber-400 font-bold text-xs sm:text-sm">
+                  Sur demande directe auprès de l&apos;Administration
                 </span>
               </div>
               <p className="text-slate-300 leading-relaxed">
-                {product.specs.prixApplicables || 'Tarif dégressif par paliers pour commandes quantitatives de collectivités locales, mairies, ministères et entreprises du BTP. Possibilité de facturation hors taxes (HT) pour projets sous exonération fiscale ou bailleurs de fonds (UEMOA, BOAD, BAD, Banque Mondiale).'}
+                Contactez directement notre direction commerciale par WhatsApp (+221 77 114 95 39), Email (contact@diarraenergie.com) ou Messagerie en ligne pour obtenir votre proposition personnalisée, la disponibilité immédiate et la livraison partout au Sénégal.
               </p>
             </div>
           </div>

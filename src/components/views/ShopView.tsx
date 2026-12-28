@@ -10,9 +10,7 @@ export const ShopView: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [onlyInStock, setOnlyInStock] = useState(false);
-  const [onlyDirectBuy, setOnlyDirectBuy] = useState(false);
-  const [sortBy, setSortBy] = useState<'populaire' | 'prix-asc' | 'prix-desc'>('populaire');
-  const [maxPrice, setMaxPrice] = useState<number>(10000000);
+  const [sortBy, setSortBy] = useState<'populaire' | 'alphabetique'>('populaire');
 
   const categories = [
     { id: 'all', label: 'Toutes les catégories' },
@@ -20,7 +18,16 @@ export const ShopView: React.FC = () => {
     { id: 'eclairage-electrique', label: 'Éclairage Public Électrique & LED' },
     { id: 'pompage-solaire', label: 'Pompes Solaires & Forages' },
     { id: 'kits-solaires', label: 'Kits Solaires & Stockage' },
-    { id: 'composants-solaires', label: 'Panneaux, Batteries & Onduleurs' }
+    { id: 'composants-solaires', label: 'Panneaux, Batteries, Onduleurs & Accessoires' }
+  ];
+
+  const componentSubcategories = [
+    'Les panneaux photovoltaïques',
+    'Les batteries',
+    'Les onduleurs',
+    'Les régulateurs de charge',
+    'Les câbles, protections et accessoires',
+    'Schémas & Architecture Système'
   ];
 
   const filteredProducts = useMemo(() => {
@@ -36,7 +43,13 @@ export const ShopView: React.FC = () => {
         }
 
         // Category filter
-        if (selectedCategory !== 'all' && p.categorie !== selectedCategory) {
+        if (selectedCategory === 'composants-solaires') {
+          const isComposant =
+            p.categorie === 'composants-solaires' ||
+            (p.categorie === 'kits-solaires' && componentSubcategories.includes(p.sousCategorie)) ||
+            p.id.startsWith('deb-schema-');
+          if (!isComposant) return false;
+        } else if (selectedCategory !== 'all' && p.categorie !== selectedCategory) {
           return false;
         }
 
@@ -45,31 +58,18 @@ export const ShopView: React.FC = () => {
           return false;
         }
 
-        // Only direct buy
-        if (onlyDirectBuy && p.estSurDevis) {
-          return false;
-        }
-
-        // Price ceiling (for direct products)
-        if (!p.estSurDevis && p.prixFCFA > maxPrice) {
-          return false;
-        }
-
         return true;
       })
       .sort((a, b) => {
-        if (sortBy === 'prix-asc') return a.prixFCFA - b.prixFCFA;
-        if (sortBy === 'prix-desc') return b.prixFCFA - a.prixFCFA;
+        if (sortBy === 'alphabetique') return a.nom.localeCompare(b.nom);
         return (b.estPhare ? 1 : 0) - (a.estPhare ? 1 : 0);
       });
-  }, [products, searchQuery, selectedCategory, onlyInStock, onlyDirectBuy, maxPrice, sortBy]);
+  }, [products, searchQuery, selectedCategory, onlyInStock, sortBy]);
 
   const resetFilters = () => {
     setSearchQuery('');
     setSelectedCategory('all');
     setOnlyInStock(false);
-    setOnlyDirectBuy(false);
-    setMaxPrice(10000000);
     setSortBy('populaire');
   };
 
@@ -78,13 +78,13 @@ export const ShopView: React.FC = () => {
       {/* Title & Introduction */}
       <div>
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-600 mb-1">
-          Boutique Officielle DIARRA ENERGIE & BUSINESS
+          Catalogue Officiel DIARRA ENERGIE &amp; BUSINESS
         </div>
         <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-slate-900">
-          Catalogue & Vente en Ligne d'Équipements Énergétiques
+          Catalogue d&apos;Équipements Solaires &amp; Électriques
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          Achetez directement vos équipements certifiés ou demandez une étude technique pour vos projets d'infrastructure.
+          Sélectionnez votre équipement et contactez directement l&apos;administration via WhatsApp, Email ou En ligne avec toutes ses informations techniques et sa photo.
         </p>
       </div>
 
@@ -96,7 +96,7 @@ export const ShopView: React.FC = () => {
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
             <input
               type="text"
-              placeholder="Rechercher par désignation, référence (ex: SL-100, PUMP, KIT)..."
+              placeholder="Rechercher par désignation, référence (ex: HELIOS, PUMP, KIT)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-500 text-slate-800"
@@ -136,8 +136,7 @@ export const ShopView: React.FC = () => {
               className="w-full py-2.5 px-3 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-500 text-slate-800 cursor-pointer"
             >
               <option value="populaire">Trier par : Recommandés / Phares</option>
-              <option value="prix-asc">Prix : Moins cher au plus cher</option>
-              <option value="prix-desc">Prix : Plus cher au moins cher</option>
+              <option value="alphabetique">Trier par : Nom (A → Z)</option>
             </select>
           </div>
         </div>
@@ -152,17 +151,7 @@ export const ShopView: React.FC = () => {
                 onChange={(e) => setOnlyInStock(e.target.checked)}
                 className="rounded border-slate-300 text-amber-500 focus:ring-amber-400"
               />
-              <span>Uniquement en stock immédiat</span>
-            </label>
-
-            <label className="flex items-center gap-2 cursor-pointer text-slate-700">
-              <input
-                type="checkbox"
-                checked={onlyDirectBuy}
-                onChange={(e) => setOnlyDirectBuy(e.target.checked)}
-                className="rounded border-slate-300 text-amber-500 focus:ring-amber-400"
-              />
-              <span>Achat direct panier (hors sur-devis)</span>
+              <span>Uniquement disponibles en stock immédiat</span>
             </label>
           </div>
 

@@ -20,7 +20,15 @@ import {
 } from 'lucide-react';
 
 export const HomeView: React.FC = () => {
-  const { setActiveTab, products, projects, selectedCountry, openSunLuminModal, openDiscussionModal } = useApp();
+  const {
+    setActiveTab,
+    products,
+    projects,
+    selectedCountry,
+    openSunLuminModal,
+    openDiscussionModal,
+    isAdminAuthenticated
+  } = useApp();
 
   const featuredProducts = products.filter((p) => p.estPhare).slice(0, 4);
 
@@ -55,10 +63,24 @@ export const HomeView: React.FC = () => {
     },
     {
       id: 'composants-solaires',
-      titre: 'Panneaux, Batteries & Onduleurs',
-      description: 'Modules photovoltaïques monocristallins, onduleurs hybrides MPPT et protections.',
+      titre: 'Panneaux, Batteries, Onduleurs & Accessoires',
+      description: 'Modules photovoltaïques monocristallins, batteries LiFePO4, onduleurs hybrides MPPT et protections.',
       icon: Cpu,
-      count: products.filter((p) => p.categorie === 'composants-solaires').length
+      count: products.filter((p) => {
+        const componentSubs = [
+          'Les panneaux photovoltaïques',
+          'Les batteries',
+          'Les onduleurs',
+          'Les régulateurs de charge',
+          'Les câbles, protections et accessoires',
+          'Schémas & Architecture Système'
+        ];
+        return (
+          p.categorie === 'composants-solaires' ||
+          (p.categorie === 'kits-solaires' && componentSubs.includes(p.sousCategorie)) ||
+          p.id.startsWith('deb-schema-')
+        );
+      }).length
     }
   ];
 
@@ -68,9 +90,15 @@ export const HomeView: React.FC = () => {
       <section className="relative bg-slate-950 text-white overflow-hidden border-b border-slate-800">
         <div className="absolute inset-0 z-0 opacity-45">
           <img
-            src="/src/assets/images/hero_diarra_solar_1791734623148.jpg"
+            src="./images/hero_diarra_solar_1791734623148.jpg"
             alt="Centrale solaire et éclairage public DIARRA ENERGIE"
             className="w-full h-full object-cover object-center"
+            onError={(e) => {
+              const target = e.currentTarget;
+              if (target.src.includes('images/hero_diarra_solar')) {
+                target.src = '/src/assets/images/hero_diarra_solar_1791734623148.jpg';
+              }
+            }}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent" />
         </div>
@@ -97,17 +125,19 @@ export const HomeView: React.FC = () => {
                 className="px-6 py-3.5 bg-amber-400 hover:bg-amber-500 active:bg-amber-600 text-slate-950 font-bold text-sm rounded-xl flex items-center gap-2 transition-all shadow-lg hover:shadow-amber-500/20 active:scale-95"
               >
                 <ShoppingCart className="w-4 h-4" />
-                <span>Ajouter au panier</span>
+                <span>Découvrir nos produits</span>
               </button>
 
-              <button
-                onClick={() => openDiscussionModal()}
-                className="px-6 py-3.5 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-950 font-bold text-sm rounded-xl border border-amber-400/80 flex items-center gap-2 transition-all shadow-md active:scale-95"
-                title="Discuter directement avec l'administration de DIARRA ENERGIE"
-              >
-                <MessageCircle className="w-4 h-4 text-amber-600" />
-                <span>Discuter</span>
-              </button>
+              {!isAdminAuthenticated && (
+                <button
+                  onClick={() => openDiscussionModal()}
+                  className="px-6 py-3.5 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-950 font-bold text-sm rounded-xl border border-amber-400/80 flex items-center gap-2 transition-all shadow-md active:scale-95"
+                  title="Contacter par WhatsApp, Email ou En ligne"
+                >
+                  <MessageCircle className="w-4 h-4 text-amber-600" />
+                  <span>Contacter</span>
+                </button>
+              )}
 
               <button
                 onClick={() => setActiveTab('devis')}
@@ -119,10 +149,10 @@ export const HomeView: React.FC = () => {
             </div>
 
             {/* Quick Trust Checklist */}
-            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800/80 text-xs text-slate-300">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-slate-800/80 text-xs text-slate-300">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>Stocks immédiats Dakar, Cotonou, Lomé</span>
+                <span>Stocks immédiats Dakar &amp; Sénégal</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
@@ -130,7 +160,7 @@ export const HomeView: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>Paiements Wave, Orange Money & CB</span>
+                <span>Contact Direct Admin : WhatsApp, Email &amp; En ligne</span>
               </div>
             </div>
           </div>
@@ -180,9 +210,15 @@ export const HomeView: React.FC = () => {
             <div className="space-y-4">
               <div className="rounded-xl overflow-hidden shadow-sm aspect-square bg-slate-100">
                 <img
-                  src="/src/assets/images/product_lampadaire_solaire_1791734634193.jpg"
+                  src="./images/product_lampadaire_solaire_1791734634193.jpg"
                   alt="Éclairage public solaire All-In-One"
                   className="w-full h-full object-cover"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (!target.src.includes('src/assets/images')) {
+                      target.src = '/src/assets/images/product_lampadaire_solaire_1791734634193.jpg';
+                    }
+                  }}
                 />
               </div>
               <div className="p-4 bg-amber-50 rounded-xl border border-amber-200 text-xs">
@@ -199,9 +235,15 @@ export const HomeView: React.FC = () => {
               </div>
               <div className="rounded-xl overflow-hidden shadow-sm aspect-square bg-slate-100">
                 <img
-                  src="/src/assets/images/product_pompe_solaire_1791734645113.jpg"
+                  src="./images/product_pompe_solaire_1791734645113.jpg"
                   alt="Pompe solaire submersible"
                   className="w-full h-full object-cover"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (!target.src.includes('src/assets/images')) {
+                      target.src = '/src/assets/images/product_pompe_solaire_1791734645113.jpg';
+                    }
+                  }}
                 />
               </div>
             </div>
@@ -433,6 +475,15 @@ export const HomeView: React.FC = () => {
                   src={proj.image}
                   alt={proj.titre}
                   className="w-full h-full object-cover"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (!target.src.includes('fallbacked')) {
+                      const filename = proj.image.split('/').pop();
+                      if (filename) {
+                        target.src = `./images/${filename}?fallbacked=1`;
+                      }
+                    }
+                  }}
                 />
               </div>
               <div className="p-5 flex-1 flex flex-col justify-between space-y-4">

@@ -1,7 +1,8 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { COMPANY_CONTACTS } from '../../data/mockData';
-import { Mail, Phone, MapPin, Shield, Zap, CheckCircle2, Lock, ShieldCheck } from 'lucide-react';
+import { Phone, MapPin, Shield, Zap, CheckCircle2, Lock, ShieldCheck } from 'lucide-react';
+import { EmailLogoIcon, WhatsAppLogoIcon } from '../common/BrandChannelIcons';
 
 export const Footer: React.FC = () => {
   const { activeTab, setActiveTab } = useApp();
@@ -31,16 +32,16 @@ export const Footer: React.FC = () => {
             <div className="flex items-start gap-3">
               <CheckCircle2 className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-white text-xs uppercase tracking-wider">Paiements Locaux Sécurisés</p>
-                <p className="text-xs text-slate-400 mt-1">Wave, Orange Money, Moov, MTN MoMo, Carte Bancaire & Virements.</p>
+                <p className="font-semibold text-white text-xs uppercase tracking-wider">Commande Directe Admin</p>
+                <p className="text-xs text-slate-400 mt-1">Contact direct sans paiement en ligne via WhatsApp, Email ou Messagerie.</p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
               <MapPin className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-white text-xs uppercase tracking-wider">Présence Régionale Active</p>
-                <p className="text-xs text-slate-400 mt-1">Équipes de pose & SAV au Sénégal, au Bénin et au Togo.</p>
+                <p className="font-semibold text-white text-xs uppercase tracking-wider">Présence Nationale Active</p>
+                <p className="text-xs text-slate-400 mt-1">Siège à Dakar & équipes de pose / SAV dans les 14 régions du Sénégal.</p>
               </div>
             </div>
           </div>
@@ -67,83 +68,46 @@ export const Footer: React.FC = () => {
             <div className="space-y-2 pt-2 text-xs">
               <div className="flex items-center gap-2 text-slate-300">
                 <Phone className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span>+221 77 114 95 39 (Dakar) · +229 97 00 00 00 (Cotonou)</span>
+                <span>+221 77 114 95 39 (Dakar, Sénégal)</span>
               </div>
               <div className="flex items-center gap-2 text-slate-300">
-                <Mail className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <EmailLogoIcon className="w-4 h-4" />
                 <span>contact@diarraenergie.com</span>
               </div>
             </div>
 
-            {/* Mobile Money & Payment Method Badges (Visual Logos) */}
+            {/* Direct Admin Contact Channels */}
             <div className="pt-3">
               <p className="text-[11px] text-slate-400 uppercase tracking-wider font-semibold mb-2.5 flex items-center gap-1.5">
-                <span>Paiements acceptés en ligne</span>
-                <span className="text-[9px] bg-emerald-950 text-emerald-400 px-1.5 py-0.2 rounded border border-emerald-800/80">100% Sécurisé</span>
+                <span>Contact Direct Administration</span>
+                <span className="text-[9px] bg-emerald-950 text-emerald-400 px-1.5 py-0.2 rounded border border-emerald-800/80">Réponse Rapide</span>
               </p>
-              
+
               <div className="flex flex-wrap items-center gap-2">
-                {/* Wave Logo */}
-                <div className="flex items-center gap-1.5 bg-[#1dc3eb]/15 hover:bg-[#1dc3eb]/25 border border-[#1dc3eb]/40 px-2 py-1 rounded-lg transition-colors group cursor-default" title="Paiement instantané Wave Sénégal & UEMOA sans frais">
-                  <img
-                    src="/assets/aistudio/image_0375626b.png"
-                    alt="Wave"
-                    className="w-4 h-4 rounded-xs object-cover shrink-0 shadow-2xs"
-                  />
-                  <span className="text-xs font-bold text-[#38d8ff] tracking-tight">Wave</span>
-                </div>
-
-                {/* Orange Money Logo */}
-                <div className="flex items-center gap-1.5 bg-[#ff6600]/15 hover:bg-[#ff6600]/25 border border-[#ff6600]/40 px-2 py-1 rounded-lg transition-colors group cursor-default" title="Orange Money Sénégal, Bénin, Côte d'Ivoire, Mali">
-                  <img
-                    src="/assets/aistudio/image_f207f722.png"
-                    alt="Orange Money"
-                    className="w-4 h-4 rounded-xs object-contain bg-white p-0.5 shrink-0 shadow-2xs"
-                  />
-                  <span className="text-xs font-bold text-[#ff8533] tracking-tight">Orange Money</span>
-                </div>
-
-                {/* Free Money Logo */}
-                <div className="flex items-center gap-1.5 bg-[#e21422]/15 hover:bg-[#e21422]/25 border border-[#e21422]/40 px-2.5 py-1.5 rounded-lg transition-colors group cursor-default" title="Free Money Sénégal">
-                  <div className="w-4 h-4 rounded bg-[#e21422] flex items-center justify-center font-black text-[8px] italic text-white shrink-0 leading-none">
-                    free
-                  </div>
-                  <span className="text-xs font-bold text-[#ff5260] tracking-tight">Free Money</span>
-                </div>
-
-                {/* Moov Money Logo */}
-                <div className="flex items-center gap-1.5 bg-[#005ca9]/15 hover:bg-[#005ca9]/25 border border-[#005ca9]/40 px-2.5 py-1.5 rounded-lg transition-colors group cursor-default" title="Moov Money Bénin & Togo">
-                  <div className="w-4 h-4 rounded bg-gradient-to-tr from-[#005ca9] to-[#f37021] flex items-center justify-center font-bold text-[8px] text-white shrink-0 leading-none">
-                    M
-                  </div>
-                  <span className="text-xs font-bold text-[#62b4ff] tracking-tight">Moov Money</span>
-                </div>
-
-                {/* MTN MoMo Logo */}
-                <div className="flex items-center gap-1.5 bg-[#ffcc00]/15 hover:bg-[#ffcc00]/25 border border-[#ffcc00]/40 px-2.5 py-1.5 rounded-lg transition-colors group cursor-default" title="MTN Mobile Money">
-                  <div className="w-4 h-4 rounded-full bg-[#ffcc00] flex items-center justify-center font-black text-[8px] text-slate-950 shrink-0 leading-none">
-                    M
-                  </div>
-                  <span className="text-xs font-bold text-[#ffe066] tracking-tight">MTN MoMo</span>
-                </div>
-
-                {/* Visa & Mastercard */}
-                <div className="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-2.5 py-1.5 rounded-lg cursor-default" title="Cartes Bancaires Visa & Mastercard 3D Secure">
-                  {/* Visa */}
-                  <span className="font-black italic text-xs tracking-tighter text-sky-400">VISA</span>
-                  <span className="text-slate-600">|</span>
-                  {/* Mastercard Circles */}
-                  <div className="flex items-center -space-x-1.5">
-                    <div className="w-3.5 h-3.5 rounded-full bg-[#eb001b]" />
-                    <div className="w-3.5 h-3.5 rounded-full bg-[#f79e1b] opacity-90" />
-                  </div>
-                </div>
-
-                {/* Virement Bancaire */}
-                <div className="flex items-center gap-1.5 bg-slate-800/80 border border-slate-700 px-2.5 py-1.5 rounded-lg text-slate-300 text-xs font-medium cursor-default" title="Virement bancaire professionnel CBAO, BICIS, BOA, SGBS">
-                  <span className="text-amber-400 font-bold">🏦</span>
-                  <span>Virement Bancaire</span>
-                </div>
+                <a
+                  href="https://wa.me/221771149539"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 px-2.5 py-1.5 rounded-lg transition-colors"
+                >
+                  <WhatsAppLogoIcon className="w-4 h-4" />
+                  <span className="text-xs font-bold text-emerald-300 tracking-tight">WhatsApp Direct</span>
+                </a>
+                <a
+                  href="mailto:contact@diarraenergie.com"
+                  className="flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 px-2.5 py-1.5 rounded-lg transition-colors"
+                >
+                  <EmailLogoIcon className="w-4 h-4" />
+                  <span className="text-xs font-bold text-sky-300 tracking-tight">Email Direct</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('contact')}
+                  className="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 px-2.5 py-1.5 rounded-lg transition-colors"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span className="text-xs font-bold text-amber-300 tracking-tight">En ligne</span>
+                </button>
               </div>
             </div>
           </div>
@@ -242,9 +206,9 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Col 4: Espace Client & Cadre Légal (Rubriques 13, 14, 15, 16, 17, 18) */}
+          {/* Col 4: Contact & Cadre Légal */}
           <div className="space-y-3">
-            <p className="text-white font-semibold text-xs uppercase tracking-wider">Espace Client & Légal</p>
+            <p className="text-white font-semibold text-xs uppercase tracking-wider">Contact &amp; Légal</p>
             <ul className="space-y-2 text-xs">
               <li>
                 <button
@@ -259,15 +223,15 @@ export const Footer: React.FC = () => {
                   onClick={() => setActiveTab('compte')}
                   className="hover:text-amber-400 transition-colors text-left"
                 >
-                  14. Mon compte & Suivi
+                  14. Mes Favoris &amp; Produits Aimés
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => setActiveTab('panier')}
+                  onClick={() => setActiveTab('devis')}
                   className="hover:text-amber-400 transition-colors text-left"
                 >
-                  15. Panier et commande
+                  15. Demande directe &amp; devis
                 </button>
               </li>
               <li>
@@ -298,63 +262,26 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Espace de Connexion Administration - Affiché STRICTEMENT et UNIQUEMENT sur la page À Propos de Nous */}
-        {activeTab === 'a-propos' && (
-          <div className="mt-10 pt-6 border-t border-slate-900 animate-in fade-in duration-300">
-            <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold shrink-0 shadow-md">
-                  <ShieldCheck className="w-6 h-6 text-slate-950" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5 text-amber-400 font-bold uppercase tracking-wider text-[11px]">
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>Accès Direction & Équipe Technique</span>
-                  </div>
-                  <h4 className="font-heading font-bold text-base text-white">
-                    Connexion Espace d'Administration
-                  </h4>
-                  <p className="text-slate-400 text-xs mt-0.5 max-w-xl">
-                    Connexion sécurisée pour la gestion globale de la plateforme DIARRA ENERGIE : validation des devis, suivi des commandes, catalogue et stocks.
-                  </p>
-                </div>
-              </div>
-
-              <button
-                onClick={() => setActiveTab('admin')}
-                className="w-full sm:w-auto px-5 py-3 bg-amber-400 hover:bg-amber-500 active:bg-amber-600 text-slate-950 font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 whitespace-nowrap active:scale-95"
-              >
-                <Lock className="w-4 h-4 text-slate-950" />
-                <span>Connexion Espace Admin</span>
-              </button>
-            </div>
-          </div>
-        )}
-
         {/* Bottom bar */}
         <div className="mt-8 pt-6 border-t border-slate-900 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
             © 2026 DIARRA ENERGIE & BUSINESS. Tous droits réservés. Registre OHADA.
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             {activeTab === 'a-propos' && (
               <>
                 <button
                   onClick={() => setActiveTab('admin')}
-                  className="text-amber-400 hover:text-amber-300 font-medium transition-colors flex items-center gap-1.5"
-                  title="Accéder à l'espace d'administration"
+                  className="text-slate-500 hover:text-amber-400 font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
+                  title="Accès Direction & Administration DIARRA ENERGIE"
                 >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Connexion Administration</span>
+                  <Lock className="w-3 h-3 text-slate-500 hover:text-amber-400" />
+                  <span>Administration</span>
                 </button>
                 <span aria-hidden="true" className="text-slate-700">·</span>
               </>
             )}
-            <span>Sénégal</span>
-            <span aria-hidden="true">·</span>
-            <span>Bénin</span>
-            <span aria-hidden="true">·</span>
-            <span>Togo</span>
+            <span>Dakar, Sénégal</span>
           </div>
         </div>
       </div>

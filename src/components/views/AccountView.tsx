@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
-import { Order, QuoteRequest, ClientDiscussion } from '../../types';
+import { Order, QuoteRequest, TargetCountry } from '../../types';
 import {
   User,
   ShoppingBag,
@@ -8,9 +8,6 @@ import {
   Clock,
   CheckCircle,
   Truck,
-  Printer,
-  ChevronRight,
-  Shield,
   ShieldAlert,
   ShieldCheck,
   Lock,
@@ -19,21 +16,27 @@ import {
   Send,
   Reply,
   Sparkles,
-  ExternalLink,
-  Package,
   Plus,
-  ArrowRight,
   ArrowDown,
   CheckCheck,
-  AlertCircle
+  Heart,
+  Settings,
+  MapPin,
+  Phone,
+  Mail,
+  KeyRound,
+  Eye,
+  EyeOff,
+  Building,
+  Save,
+  Trash2
 } from 'lucide-react';
+import { EmailLogoIcon, WhatsAppLogoIcon } from '../common/BrandChannelIcons';
 
 export const AccountView: React.FC = () => {
   const {
-    orders,
     clientOrders,
     quotes,
-    formatPrice,
     setActiveTab,
     isAdminAuthenticated,
     adminUser,
@@ -41,17 +44,21 @@ export const AccountView: React.FC = () => {
     currentClient,
     openAuthModal,
     logoutClient,
-    discussions,
     clientDiscussions,
     sendMessageAsClient,
     markDiscussionAsReadByClient,
     openDiscussionModal,
     openWhatsAppChat,
     setSpecModalProduct,
-    products
+    favoriteProducts,
+    toggleFavorite,
+    updateClientProfile,
+    changeClientPassword
   } = useApp();
 
-  const [activeTabSub, setActiveTabSub] = useState<'commandes' | 'messages' | 'devis'>('commandes');
+  const [activeTabSub, setActiveTabSub] = useState<
+    'commandes' | 'messages' | 'devis' | 'favoris' | 'parametres'
+  >('favoris');
   const [selectedDiscussionId, setSelectedDiscussionId] = useState<string | null>(null);
   const [clientReplyText, setClientReplyText] = useState('');
   const [showNewTopicForm, setShowNewTopicForm] = useState(false);
@@ -59,6 +66,39 @@ export const AccountView: React.FC = () => {
   const [newTopicMessage, setNewTopicMessage] = useState('');
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [showScrollBottomBtn, setShowScrollBottomBtn] = useState(false);
+
+  // Settings form state (Profil & Adresse)
+  const [editPrenom, setEditPrenom] = useState('');
+  const [editNom, setEditNom] = useState('');
+  const [editTelephone, setEditTelephone] = useState('');
+  const [editTypeClient, setEditTypeClient] = useState<'particulier' | 'entreprise' | 'collectivite'>('particulier');
+  const [editRaisonSociale, setEditRaisonSociale] = useState('');
+  const [editAdresse, setEditAdresse] = useState('');
+  const [editVille, setEditVille] = useState('');
+  const [editPays, setEditPays] = useState<TargetCountry>('Sénégal');
+  const [profileSavedNotice, setProfileSavedNotice] = useState(false);
+
+  // Password change form state
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassFields, setShowPassFields] = useState(false);
+  const [passwordStatus, setPasswordStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(
+    null
+  );
+
+  useEffect(() => {
+    if (currentClient) {
+      setEditPrenom(currentClient.prenom || '');
+      setEditNom(currentClient.nom || '');
+      setEditTelephone(currentClient.telephone || '');
+      setEditTypeClient(currentClient.typeClient || 'particulier');
+      setEditRaisonSociale(currentClient.raisonSociale || '');
+      setEditAdresse(currentClient.adresse || '');
+      setEditVille(currentClient.ville || 'Dakar');
+      setEditPays(currentClient.pays || 'Sénégal');
+    }
+  }, [currentClient]);
 
   // Auto-select first discussion if none selected
   useEffect(() => {
@@ -143,33 +183,116 @@ export const AccountView: React.FC = () => {
     );
   }
 
-  // If not logged in as a client
+  // Direct visitor Favorites view (no client login prompt)
   if (!currentClient) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-6">
-        <div className="w-16 h-16 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center mx-auto shadow-xs">
-          <Lock className="w-8 h-8" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs font-bold text-rose-600 uppercase tracking-wider">
+              <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
+              <span>Sélection Personnelle</span>
+            </div>
+            <h1 className="font-heading font-extrabold text-xl sm:text-2xl text-slate-900">
+              Mes Produits Aimés &amp; Favoris ({favoriteProducts.length})
+            </h1>
+            <p className="text-xs text-slate-500">
+              Retrouvez tous les équipements que vous avez marqués avec le cœur ❤️ et contactez-nous directement en 1 clic.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+            <button
+              onClick={() => setActiveTab('devis')}
+              className="px-4 py-2 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+            >
+              Demander un devis
+            </button>
+            <button
+              onClick={() => setActiveTab('boutique')}
+              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
+            >
+              Explorer le catalogue
+            </button>
+          </div>
         </div>
-        <h2 className="font-heading font-extrabold text-2xl text-slate-900">
-          Connexion à votre Espace Client
-        </h2>
-        <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-          Veuillez vous connecter à votre compte client ou créer un profil pour consulter l'historique de vos commandes, le suivi de livraison et échanger directement avec l'administration.
-        </p>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <button
-            onClick={() => openAuthModal('login')}
-            className="px-6 py-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs rounded-xl shadow-sm transition-all"
-          >
-            Se Connecter
-          </button>
-          <button
-            onClick={() => openAuthModal('register')}
-            className="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl transition-all"
-          >
-            Créer un Compte Client
-          </button>
-        </div>
+
+        {favoriteProducts.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {favoriteProducts.map((prod) => (
+              <div
+                key={prod.id}
+                className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col shadow-2xs hover:shadow-md transition-all"
+              >
+                <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+                  <img
+                    src={prod.imagePrincipale}
+                    alt={prod.nom}
+                    onClick={() => setSpecModalProduct(prod)}
+                    className="w-full h-full object-cover cursor-pointer hover:scale-102 transition-transform"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => toggleFavorite(prod)}
+                    className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm cursor-pointer"
+                    title="Retirer des favoris"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>Retirer</span>
+                  </button>
+                </div>
+                <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                  <div>
+                    <div className="text-[11px] font-mono text-slate-500 mb-1">
+                      {prod.reference} · {prod.sousCategorie}
+                    </div>
+                    <h3
+                      onClick={() => setSpecModalProduct(prod)}
+                      className="font-heading font-bold text-sm text-slate-900 hover:text-amber-600 cursor-pointer line-clamp-2"
+                    >
+                      {prod.nom}
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+                      {prod.descriptionCourte}
+                    </p>
+                  </div>
+                  <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => openDiscussionModal(prod, 1)}
+                      className="w-full py-2 px-3 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Contacter</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSpecModalProduct(prod)}
+                      className="w-full py-1.5 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs rounded-lg transition-colors cursor-pointer"
+                    >
+                      Voir la fiche technique
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="bg-white p-12 text-center rounded-xl border border-slate-200 text-slate-500 text-xs space-y-3">
+            <Heart className="w-10 h-10 text-rose-200 mx-auto" />
+            <h3 className="font-heading font-bold text-sm text-slate-900">
+              Vous n&apos;avez pas encore de produits en favoris
+            </h3>
+            <p className="max-w-md mx-auto">
+              Cliquez sur le bouton cœur <strong>« J&apos;aime »</strong> sur n&apos;importe quel lampadaire, pompe solaire ou kit dans la boutique pour l&apos;enregistrer ici.
+            </p>
+            <button
+              onClick={() => setActiveTab('boutique')}
+              className="px-5 py-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+            >
+              Découvrir nos produits
+            </button>
+          </div>
+        )}
       </div>
     );
   }
@@ -317,7 +440,8 @@ export const AccountView: React.FC = () => {
             className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-colors flex items-center gap-1.5 shadow-xs"
             title="Discuter directement sur WhatsApp"
           >
-            <span>💬 WhatsApp</span>
+            <WhatsAppLogoIcon className="w-4 h-4 rounded-sm" />
+            <span>WhatsApp</span>
           </button>
           <button
             onClick={() => setActiveTab('devis')}
@@ -337,29 +461,41 @@ export const AccountView: React.FC = () => {
       </div>
 
       {/* Sub Tabs */}
-      <div className="flex flex-wrap items-center gap-2 sm:gap-4 border-b border-slate-200 text-xs font-semibold">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-5 border-b border-slate-200 text-xs font-semibold">
         <button
-          onClick={() => setActiveTabSub('commandes')}
-          className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
-            activeTabSub === 'commandes'
+          onClick={() => setActiveTabSub('favoris')}
+          className={`flex items-center gap-2 pb-3 border-b-2 transition-colors cursor-pointer ${
+            activeTabSub === 'favoris'
+              ? 'border-rose-500 text-slate-900'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <Heart className={`w-4 h-4 ${activeTabSub === 'favoris' ? 'fill-rose-500 text-rose-500' : 'text-rose-500'}`} />
+          <span>Mes Favoris &amp; Produits Aimés ({favoriteProducts.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTabSub('parametres')}
+          className={`flex items-center gap-2 pb-3 border-b-2 transition-colors cursor-pointer ${
+            activeTabSub === 'parametres'
               ? 'border-amber-500 text-slate-900'
               : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
-          <ShoppingBag className="w-4 h-4" />
-          <span>Mes Commandes & Suivis ({displayedOrders.length})</span>
+          <Settings className="w-4 h-4 text-amber-600" />
+          <span>Paramètres (Profil · Adresse · Sécurité)</span>
         </button>
 
         <button
           onClick={() => setActiveTabSub('messages')}
-          className={`flex items-center gap-2 pb-3 border-b-2 transition-colors relative ${
+          className={`flex items-center gap-2 pb-3 border-b-2 transition-colors relative cursor-pointer ${
             activeTabSub === 'messages'
               ? 'border-amber-500 text-slate-900'
               : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
           <MessageCircle className="w-4 h-4" />
-          <span>Échanges & Réponses de l'Admin ({clientDiscussions.length})</span>
+          <span>Échanges &amp; Réponses de l&apos;Admin ({clientDiscussions.length})</span>
           {unreadAdminCount > 0 && (
             <span className="ml-1 px-1.5 py-0.5 bg-emerald-500 text-white font-bold text-[10px] rounded-full animate-pulse">
               {unreadAdminCount} nouvelle(s)
@@ -368,8 +504,20 @@ export const AccountView: React.FC = () => {
         </button>
 
         <button
+          onClick={() => setActiveTabSub('commandes')}
+          className={`flex items-center gap-2 pb-3 border-b-2 transition-colors cursor-pointer ${
+            activeTabSub === 'commandes'
+              ? 'border-amber-500 text-slate-900'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <ShoppingBag className="w-4 h-4" />
+          <span>Mes Commandes &amp; Suivis ({displayedOrders.length})</span>
+        </button>
+
+        <button
           onClick={() => setActiveTabSub('devis')}
-          className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 pb-3 border-b-2 transition-colors cursor-pointer ${
             activeTabSub === 'devis'
               ? 'border-amber-500 text-slate-900'
               : 'border-transparent text-slate-500 hover:text-slate-900'
@@ -379,6 +527,468 @@ export const AccountView: React.FC = () => {
           <span>Mes Dossiers de Devis ({quotes.length})</span>
         </button>
       </div>
+
+      {/* 0a. FAVORIS & PRODUITS AIMÉS TAB */}
+      {activeTabSub === 'favoris' && (
+        <div className="space-y-6">
+          <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-xs font-bold text-rose-600 uppercase tracking-wider">
+                <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
+                <span>Sélection Personnelle</span>
+              </div>
+              <h2 className="font-heading font-extrabold text-lg sm:text-xl text-slate-900">
+                Mes Produits Aimés &amp; Favoris ({favoriteProducts.length})
+              </h2>
+              <p className="text-xs text-slate-500">
+                Retrouvez tous les équipements que vous avez marqués avec le cœur ❤️ et contactez directement l&apos;Admin en 1 clic.
+              </p>
+            </div>
+            <button
+              onClick={() => setActiveTab('boutique')}
+              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors self-start sm:self-auto cursor-pointer"
+            >
+              Explorer tout le catalogue
+            </button>
+          </div>
+
+          {favoriteProducts.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {favoriteProducts.map((prod) => (
+                <div
+                  key={prod.id}
+                  className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col shadow-2xs hover:shadow-md transition-all"
+                >
+                  <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+                    <img
+                      src={prod.imagePrincipale}
+                      alt={prod.nom}
+                      onClick={() => setSpecModalProduct(prod)}
+                      className="w-full h-full object-cover cursor-pointer hover:scale-102 transition-transform"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(prod)}
+                      className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm cursor-pointer"
+                      title="Retirer des favoris"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Retirer</span>
+                    </button>
+                  </div>
+                  <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                    <div>
+                      <div className="text-[11px] font-mono text-slate-500 mb-1">
+                        {prod.reference} · {prod.sousCategorie}
+                      </div>
+                      <h3
+                        onClick={() => setSpecModalProduct(prod)}
+                        className="font-heading font-bold text-sm text-slate-900 hover:text-amber-600 cursor-pointer line-clamp-2"
+                      >
+                        {prod.nom}
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+                        {prod.descriptionCourte}
+                      </p>
+                    </div>
+                    <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                      <button
+                        type="button"
+                        onClick={() => openDiscussionModal(prod, 1)}
+                        className="w-full py-2 px-3 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>Contacter</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSpecModalProduct(prod)}
+                        className="w-full py-1.5 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs rounded-lg transition-colors cursor-pointer"
+                      >
+                        Voir la fiche technique
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white p-12 text-center rounded-xl border border-slate-200 text-slate-500 text-xs space-y-3">
+              <Heart className="w-10 h-10 text-rose-200 mx-auto" />
+              <h3 className="font-heading font-bold text-sm text-slate-900">
+                Vous n&apos;avez pas encore de produits en favoris
+              </h3>
+              <p className="max-w-md mx-auto">
+                Cliquez sur le bouton cœur <strong>« J&apos;aime »</strong> sur n&apos;importe quel lampadaire, pompe solaire ou kit dans la boutique pour l&apos;enregistrer ici.
+              </p>
+              <button
+                onClick={() => setActiveTab('boutique')}
+                className="px-5 py-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+              >
+                Découvrir nos produits
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 0b. PARAMÈTRES CLIENT : PROFIL, ADRESSE & MOT DE PASSE / OAUTH 2.0 + OIDC */}
+      {activeTabSub === 'parametres' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left: Profil & Adresse */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              updateClientProfile({
+                prenom: editPrenom,
+                nom: editNom,
+                telephone: editTelephone,
+                typeClient: editTypeClient,
+                raisonSociale: editTypeClient === 'entreprise' ? editRaisonSociale : undefined,
+                adresse: editAdresse,
+                ville: editVille,
+                pays: editPays
+              });
+              setProfileSavedNotice(true);
+              setTimeout(() => setProfileSavedNotice(false), 3500);
+            }}
+            className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5 shadow-2xs"
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <div className="flex items-center gap-3">
+                {currentClient.avatarUrl ? (
+                  <img
+                    src={currentClient.avatarUrl}
+                    alt={currentClient.nomComplet}
+                    referrerPolicy="no-referrer"
+                    className="w-12 h-12 rounded-full object-cover border-2 border-amber-400"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-full bg-slate-900 text-amber-400 flex items-center justify-center font-heading font-extrabold text-lg">
+                    {currentClient.prenom.charAt(0)}
+                  </div>
+                )}
+                <div>
+                  <h2 className="font-heading font-extrabold text-base sm:text-lg text-slate-900">
+                    Mon Profil &amp; Adresse
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Consultez et mettez à jour vos coordonnées personnelles et votre adresse de livraison.
+                  </p>
+                </div>
+              </div>
+              {profileSavedNotice && (
+                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 flex items-center gap-1">
+                  <CheckCircle className="w-3.5 h-3.5" />
+                  <span>Enregistré</span>
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Prénom *</label>
+                <input
+                  type="text"
+                  required
+                  value={editPrenom}
+                  onChange={(e) => setEditPrenom(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Nom de famille *</label>
+                <input
+                  type="text"
+                  required
+                  value={editNom}
+                  onChange={(e) => setEditNom(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Adresse Email (Identifiant)
+                </label>
+                <div className="relative">
+                  <EmailLogoIcon className="w-4 h-4 absolute left-3 top-2.5" />
+                  <input
+                    type="email"
+                    disabled
+                    value={currentClient.email}
+                    className="w-full pl-9 pr-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-slate-600 cursor-not-allowed"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Téléphone / WhatsApp</label>
+                <div className="relative">
+                  <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="tel"
+                    placeholder="+221 77 123 45 67"
+                    value={editTelephone}
+                    onChange={(e) => setEditTelephone(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Type de Compte</label>
+                <select
+                  value={editTypeClient}
+                  onChange={(e) =>
+                    setEditTypeClient(e.target.value as 'particulier' | 'entreprise' | 'collectivite')
+                  }
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                >
+                  <option value="particulier">Particulier</option>
+                  <option value="entreprise">Entreprise / PME</option>
+                  <option value="collectivite">Collectivité</option>
+                </select>
+              </div>
+              {editTypeClient === 'entreprise' && (
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Raison Sociale</label>
+                  <div className="relative">
+                    <Building className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      placeholder="Nom de votre entreprise"
+                      value={editRaisonSociale}
+                      onChange={(e) => setEditRaisonSociale(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Adresse Section */}
+            <div className="pt-3 border-t border-slate-100 space-y-3 text-xs">
+              <div className="flex items-center gap-1.5 font-bold text-slate-900">
+                <MapPin className="w-4 h-4 text-amber-600" />
+                <span>Adresse Complète &amp; Localisation</span>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Adresse (Quartier, Rue, N° de villa ou repère)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Ex: Sacré-Cœur 3, Villa n°45, Dakar"
+                  value={editAdresse}
+                  onChange={(e) => setEditAdresse(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Ville / Région *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editVille}
+                    onChange={(e) => setEditVille(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Pays</label>
+                  <select
+                    value={editPays}
+                    onChange={(e) => setEditPays(e.target.value as TargetCountry)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  >
+                    <option value="Sénégal">🇸🇳 Sénégal</option>
+                    <option value="Sous-Région">🌍 Sous-Région</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2 flex justify-end">
+              <button
+                type="submit"
+                className="px-5 py-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs rounded-xl shadow-xs flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <Save className="w-4 h-4" />
+                <span>Enregistrer mon profil et mon adresse</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Right: Sécurité OAuth 2.0 / OpenID Connect & Mot de passe */}
+          <div className="lg:col-span-5 space-y-5">
+            {/* OAuth 2.0 & OIDC Identity Status */}
+            <div className="bg-slate-900 text-white rounded-2xl p-5 space-y-3 border border-slate-800 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <KeyRound className="w-4 h-4" />
+                  <span>Sécurité &amp; Protocole d&apos;Accès</span>
+                </span>
+                <span className="text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded">
+                  {currentClient.authProvider && currentClient.authProvider !== 'local'
+                    ? 'OAuth 2.0 + OIDC'
+                    : 'Session Privée'}
+                </span>
+              </div>
+
+              <div className="text-xs text-slate-300 space-y-1.5">
+                <p>
+                  Fournisseur actif :{' '}
+                  <strong className="text-white uppercase">
+                    {currentClient.authProvider === 'google'
+                      ? 'Google (OpenID Connect)'
+                      : currentClient.authProvider === 'facebook'
+                      ? 'Facebook (OAuth 2.0 + OIDC)'
+                      : currentClient.authProvider === 'twitter'
+                      ? 'X / Twitter (OAuth 2.0 PKCE)'
+                      : 'Email & Mot de passe personnel'}
+                  </strong>
+                </p>
+                {currentClient.oidcSub && (
+                  <p className="text-[11px] font-mono text-slate-400 break-all">
+                    ID OpenID (sub) : {currentClient.oidcSub}
+                  </p>
+                )}
+                <p className="text-[11px] text-slate-400 leading-relaxed pt-1">
+                  Les connexions Google, Facebook et X utilisent les standards <strong>OAuth 2.0</strong>, <strong>OpenID Connect</strong> et <strong>PKCE (S256)</strong> avec jetons protégés côté serveur.
+                </p>
+              </div>
+            </div>
+
+            {/* Password Modification Form */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setPasswordStatus(null);
+                if (newPassword.trim().length < 8) {
+                  setPasswordStatus({
+                    type: 'err',
+                    text: 'Le nouveau mot de passe doit contenir au moins 8 caractères.'
+                  });
+                  return;
+                }
+                if (newPassword !== confirmPassword) {
+                  setPasswordStatus({
+                    type: 'err',
+                    text: 'La confirmation ne correspond pas au nouveau mot de passe.'
+                  });
+                  return;
+                }
+                const res = changeClientPassword(currentPassword, newPassword);
+                if (res.ok) {
+                  setPasswordStatus({
+                    type: 'ok',
+                    text: 'Mot de passe mis à jour avec succès.'
+                  });
+                  setCurrentPassword('');
+                  setNewPassword('');
+                  setConfirmPassword('');
+                } else {
+                  setPasswordStatus({
+                    type: 'err',
+                    text: res.error || 'Impossible de modifier le mot de passe.'
+                  });
+                }
+              }}
+              className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-2xs text-xs"
+            >
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2 font-heading font-extrabold text-sm text-slate-900">
+                  <Lock className="w-4 h-4 text-amber-600" />
+                  <span>Modifier mon Mot de Passe</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPassFields(!showPassFields)}
+                  className="text-slate-500 hover:text-slate-800 flex items-center gap-1 text-[11px] cursor-pointer"
+                >
+                  {showPassFields ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  <span>{showPassFields ? 'Masquer' : 'Afficher'}</span>
+                </button>
+              </div>
+
+              {passwordStatus && (
+                <div
+                  className={`p-3 rounded-xl border text-xs ${
+                    passwordStatus.type === 'ok'
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                      : 'bg-rose-50 border-rose-200 text-rose-700'
+                  }`}
+                >
+                  {passwordStatus.text}
+                </div>
+              )}
+
+              {currentClient.motDePasse && (
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Mot de passe actuel *
+                  </label>
+                  <input
+                    type={showPassFields ? 'text' : 'password'}
+                    required={
+                      !currentClient.authProvider || currentClient.authProvider === 'local'
+                    }
+                    placeholder="Saisissez votre mot de passe actuel"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Nouveau mot de passe (8 caractères min.) *
+                </label>
+                <input
+                  type={showPassFields ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  placeholder="Au moins 8 caractères"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Confirmer le nouveau mot de passe *
+                </label>
+                <input
+                  type={showPassFields ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  placeholder="Répétez le nouveau mot de passe"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-amber-400" />
+                <span>Mettre à jour le mot de passe</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* 1. Orders & Tracking Tab */}
       {activeTabSub === 'commandes' && (
@@ -415,8 +1025,8 @@ export const AccountView: React.FC = () => {
 
                       <div className="flex items-center gap-3">
                         <div>{getStatusBadge(order.statutCommande)}</div>
-                        <span className="font-mono text-base font-bold text-slate-900">
-                          {formatPrice(order.totalFCFA)}
+                        <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md">
+                          Suivi Administration
                         </span>
                       </div>
                     </div>
@@ -427,7 +1037,7 @@ export const AccountView: React.FC = () => {
                         {order.articles.map((art, idx) => (
                           <div key={idx} className="flex justify-between text-slate-700">
                             <span>{art.quantite}x {art.nom} ({art.reference})</span>
-                            <span className="font-mono font-medium">{formatPrice(art.totalLigneFCFA)}</span>
+                            <span className="font-mono text-slate-500 text-[11px]">Qté: {art.quantite}</span>
                           </div>
                         ))}
                       </div>
@@ -452,7 +1062,7 @@ export const AccountView: React.FC = () => {
                         >
                           <MessageCircle className="w-3.5 h-3.5 text-amber-700" />
                           <span>
-                            {matchingDisc ? "Voir l'échange & Répondre" : "Contacter l'Admin pour ce colis"}
+                            {matchingDisc ? "Voir l'échange & Répondre" : "Contacter pour ce colis"}
                           </span>
                         </button>
                       </div>
@@ -727,10 +1337,11 @@ export const AccountView: React.FC = () => {
                             `Bonjour DIARRA ENERGIE, je suis ${currentClient.nomComplet}. Je fais suite à notre échange concernant ${activeDiscussion.produitReference?.nom || activeDiscussion.pageSource || 'ma demande'}.`
                           );
                         }}
-                        className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-[11px] rounded-lg transition-colors flex items-center gap-1 shadow-2xs"
+                        className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-[11px] rounded-lg transition-colors flex items-center gap-1.5 shadow-2xs"
                         title="Basculer cette discussion sur WhatsApp"
                       >
-                        <span>💬 Continuer sur WhatsApp</span>
+                        <WhatsAppLogoIcon className="w-4 h-4" />
+                        <span>Continuer sur WhatsApp</span>
                       </button>
 
                       {/* If product attached */}
@@ -744,12 +1355,12 @@ export const AccountView: React.FC = () => {
                             />
                           )}
                           <div className="text-[11px]">
-                            <span className="font-bold text-slate-900 block truncate max-w-[150px]">
+                            <span className="font-bold text-slate-900 block truncate max-w-[160px]">
                               {activeDiscussion.produitReference.nom}
                             </span>
-                            {activeDiscussion.produitReference.prixFCFA && (
-                              <span className="font-mono text-amber-700 font-semibold">
-                                {formatPrice(activeDiscussion.produitReference.prixFCFA)}
+                            {activeDiscussion.produitReference.reference && (
+                              <span className="font-mono text-slate-500 text-[10px]">
+                                Réf : {activeDiscussion.produitReference.reference}
                               </span>
                             )}
                           </div>
@@ -947,11 +1558,6 @@ export const AccountView: React.FC = () => {
 
                     <div className="text-right">
                       {getQuoteStatusBadge(q.statut)}
-                      {q.estimationEstimeeFCFA && (
-                        <span className="font-mono text-sm font-bold text-slate-900 block mt-1">
-                          Estimation : {formatPrice(q.estimationEstimeeFCFA)}
-                        </span>
-                      )}
                     </div>
                   </div>
 

@@ -147,6 +147,7 @@ export type DeliveryMethod =
   | 'fret_lourd_mats';
 
 export type PaymentMethod =
+  | 'paytech'
   | 'wave'
   | 'orange_money'
   | 'moov_money'
@@ -169,6 +170,12 @@ export interface ClientAccount {
   raisonSociale?: string;
   dateInscription: string;
   motDePasse?: string;
+  favoris?: string[];
+  authProvider?: 'local' | 'google' | 'facebook' | 'twitter';
+  authProtocol?: string;
+  oidcSub?: string;
+  avatarUrl?: string;
+  emailVerified?: boolean;
 }
 
 export interface OrderCustomerInfo {
@@ -211,6 +218,40 @@ export interface Order {
   statutCommande: OrderStatus;
   numeroSuivi?: string;
   notes?: string;
+  referenceTransactionMobileMoney?: string;
+  telephonePaiement?: string;
+  smsAlerteEnvoye?: boolean;
+  smsAlerteDetails?: {
+    destinataire: string;
+    dateEnvoi: string;
+    texte: string;
+    statut: 'delivre' | 'en_cours';
+  };
+  datePaiementEffectif?: string;
+}
+
+export type PaymentAlertKind = 'intention_paiement' | 'paiement_confirme';
+
+export interface PaymentAdminAlert {
+  id: string;
+  orderId?: string;
+  numeroCommande?: string;
+  kind?: PaymentAlertKind;
+  clientNom: string;
+  clientTelephone: string;
+  clientEmail?: string;
+  clientVille?: string;
+  clientPays?: string;
+  moyenPaiement: PaymentMethod;
+  montantFCFA: number;
+  articlesResume?: string;
+  articlesCount?: number;
+  referenceTransaction?: string;
+  datePaiement: string;
+  statut: 'non_lu' | 'traite';
+  smsEnvoye: boolean;
+  smsDestinataire: string;
+  smsContenu: string;
 }
 
 export type QuoteStatus =
@@ -291,15 +332,36 @@ export interface NewsArticle {
   image?: string;
 }
 
+export type ContactChannel = 'whatsapp' | 'email' | 'en_ligne';
+
 export interface ChatMessage {
   id: string;
   sender: 'client' | 'admin';
   senderName: string;
   senderEmail?: string;
+  senderPhone?: string;
+  canalContact?: ContactChannel;
   texte: string;
   date: string;
   produitId?: string;
   produitNom?: string;
+  produitImage?: string;
+}
+
+export interface ProductInquirySnapshot {
+  id: string;
+  nom: string;
+  reference?: string;
+  categorie?: string;
+  sousCategorie?: string;
+  descriptionCourte?: string;
+  prixFCFA?: number;
+  image?: string;
+  imageUrlAbsolue?: string;
+  galerie?: string[];
+  quantiteSouhaitee?: number;
+  specs?: ProductSpecs;
+  canalContact?: ContactChannel;
 }
 
 export interface ClientDiscussion {
@@ -308,14 +370,10 @@ export interface ClientDiscussion {
   clientNom: string;
   clientEmail: string;
   clientTelephone?: string;
+  clientVille?: string;
+  canalContact?: ContactChannel;
   pageSource?: string; // e.g. "Page Boutique", "Page Éclairage Solaire", "Page Pompage Solaire"
-  produitReference?: {
-    id: string;
-    nom: string;
-    reference?: string;
-    prixFCFA?: number;
-    image?: string;
-  };
+  produitReference?: ProductInquirySnapshot;
   dernierMessage: string;
   dateDernierMessage: string;
   nbNonLusAdmin: number;
