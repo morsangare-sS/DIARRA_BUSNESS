@@ -12,7 +12,9 @@ import {
   ClientAccount,
   ChatMessage,
   ClientDiscussion,
-  PaymentAdminAlert
+  PaymentAdminAlert,
+  ContactChannel,
+  ProductInquirySnapshot
 } from '../types';
 import {
   INITIAL_PRODUCTS,
@@ -165,6 +167,35 @@ interface AppContextType {
   }) => ClientAccount;
   logoutClient: () => void;
   switchClient: (clientId: string) => void;
+  updateClientProfile: (updates: {
+    prenom?: string;
+    nom?: string;
+    telephone?: string;
+    ville?: string;
+    pays?: TargetCountry;
+    adresse?: string;
+    typeClient?: 'particulier' | 'entreprise' | 'collectivite';
+    raisonSociale?: string;
+  }) => void;
+  changeClientPassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => { ok: boolean; error?: string };
+  favorites: string[];
+  favoriteProducts: Product[];
+  isFavorite: (productId: string) => boolean;
+  toggleFavorite: (product: Product) => void;
+  syncOAuthClientSession: (oauthUser: {
+    provider: 'google' | 'facebook' | 'twitter';
+    oidcSub: string;
+    email?: string;
+    name?: string;
+    firstName?: string;
+    lastName?: string;
+    avatarUrl?: string;
+    emailVerified?: boolean;
+    protocol?: string;
+  }) => ClientAccount;
   isAuthModalOpen: boolean;
   openAuthModal: (mode?: 'login' | 'register') => void;
   closeAuthModal: () => void;
@@ -188,14 +219,40 @@ interface AppContextType {
   discussions: ClientDiscussion[];
   clientDiscussions: ClientDiscussion[];
   activeDiscussionProduct: Product | null;
+  discussionQuantity: number;
+  setDiscussionQuantity: (qty: number) => void;
   isDiscussionChoiceOpen: boolean;
   isDiscussionModalOpen: boolean;
   isDiscussionPending: boolean;
-  openDiscussionModal: (product?: Product) => void;
+  openDiscussionModal: (product?: Product, quantity?: number) => void;
   closeDiscussionChoice: () => void;
   openOnlineChatModal: (product?: Product) => void;
   closeDiscussionModal: () => void;
-  openWhatsAppChat: (product?: Product, customMsg?: string) => void;
+  openWhatsAppChat: (product?: Product, customMsg?: string, quantity?: number) => void;
+  buildProductContactPayload: (
+    product?: Product | null,
+    quantity?: number,
+    customNote?: string
+  ) => {
+    imageUrlAbsolue: string;
+    specsSummary: string;
+    whatsappText: string;
+    whatsappUrl: string;
+    emailSubject: string;
+    emailBody: string;
+    mailtoUrl: string;
+  };
+  sendProductInquiryToAdmin: (params: {
+    canal: ContactChannel;
+    product?: Product | null;
+    quantity?: number;
+    message?: string;
+    clientNom?: string;
+    clientEmail?: string;
+    clientTelephone?: string;
+    clientVille?: string;
+    pageSource?: string;
+  }) => ClientDiscussion;
   sendMessageAsClient: (
     clientId: string,
     texte: string,
@@ -677,22 +734,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return false;
     }
 
-    setCurrentClient(found);
+    const mergedFavs = Array.from(new Set([...(found.favoris || []), ...guestFavorites]));
+    const hydratedClient: ClientAccount =
+      mergedFavs.length !== (found.favoris?.length || 0) || !found.authProvider
+        ? {
+            ...found,
+            favoris: mergedFavs,
+            authProvider: found.authProvider || 'local'
+          }
+        : found;
+
+    if (hydratedClient !== found) {
+      setClients((prev) => prev.map((c) => (c.id === hydratedClient.id ? hydratedClient : c)));
+    }
+    if (guestFavorites.length > 0) {
+      setGuestFavorites([]);
+    }
+    setCurrentClient(hydratedClient);
     // Load this client's specific cart
     try {
       if (rememberMe) {
-        localStorage.setItem('deb_remember_client_id', found.id);
-        localStorage.setItem('deb_saved_client_email', found.email);
+        localStorage.setItem('deb_remember_client_id', hydratedClient.id);
+        localStorage.setItem('deb_saved_client_email', hydratedClient.email);
       } else {
         localStorage.removeItem('deb_remember_client_id');
       }
-      const clientCartKey = `deb_cart_${found.id}`;
+      localStorage.setItem(`deb_favorites_${hydratedClient.id}`, JSON.stringify(mergedFavs));
+      const clientCartKey = `deb_cart_${hydratedClient.id}`;
       const savedCart = localStorage.getItem(clientCartKey);
       setCart(savedCart ? JSON.parse(savedCart) : []);
     } catch {
       setCart([]);
     }
-    showToast(`Bienvenue, ${found.prenom} ${found.nom} ! Connexion réussie.`);
+    showToast(`Bienvenue, ${hydratedClient.prenom} ${hydratedClient.nom} ! Connexion réussie.`);
     setIsAuthModalOpen(false);
     if (activeDiscussionProduct || isDiscussionPending) {
       setIsDiscussionModalOpen(true);
@@ -733,6 +807,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       throw new Error(`Un compte client existe déjà avec l'adresse email (${cleanEmail}).`);
     }
 
+    const initialFavs = [...guestFavorites];
     const newClient: ClientAccount = {
       id: `cli-${Date.now()}`,
       nom: data.nom.trim(),
@@ -746,9 +821,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       typeClient: data.typeClient || 'particulier',
       raisonSociale: data.raisonSociale?.trim() || undefined,
       dateInscription: new Date().toISOString().replace('T', ' ').slice(0, 10),
-      motDePasse: cleanPass
+      motDePasse: cleanPass,
+      favoris: initialFavs,
+      authProvider: 'local',
+      authProtocol: 'Email & Mot de passe personnel'
     };
 
+    if (guestFavorites.length > 0) {
+      setGuestFavorites([]);
+    }
     setClients((prev) => [newClient, ...prev]);
     setCurrentClient(newClient);
     // Initialize empty personal cart for new client
@@ -759,6 +840,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         localStorage.setItem('deb_saved_client_email', newClient.email);
       }
       localStorage.setItem(`deb_cart_${newClient.id}`, JSON.stringify([]));
+      localStorage.setItem(`deb_favorites_${newClient.id}`, JSON.stringify(initialFavs));
     } catch (e) {
       console.warn('Cart error', e);
     }
@@ -791,32 +873,290 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [discussions]);
 
   const [activeDiscussionProduct, setActiveDiscussionProduct] = useState<Product | null>(null);
+  const [discussionQuantity, setDiscussionQuantity] = useState<number>(1);
   const [isDiscussionChoiceOpen, setIsDiscussionChoiceOpen] = useState(false);
   const [isDiscussionModalOpen, setIsDiscussionModalOpen] = useState(false);
   const [isDiscussionPending, setIsDiscussionPending] = useState(false);
 
-  const openWhatsAppChat = (product?: Product, customMsg?: string) => {
-    const prodToUse = product || activeDiscussionProduct;
-    const phoneNumbers: Record<string, string> = {
-      'Sénégal': '221771149539',
-      'Bénin': '22997000000',
-      'Togo': '22890000000',
-      'Sous-Région': '221771149539'
-    };
-    const phone = phoneNumbers[selectedCountry] || '221771149539';
-    const prodText = prodToUse
-      ? `l'équipement solaire "${prodToUse.nom}" (Réf: ${prodToUse.reference || prodToUse.id})`
-      : 'vos solutions et équipements solaires';
-    const defaultMsg = customMsg || `Bonjour DIARRA ENERGIE, je souhaite des renseignements et conseils à propos de ${prodText}.`;
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(defaultMsg)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+  const resolveProductImageUrl = (imagePath?: string): string => {
+    if (!imagePath) return '';
+    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+      return imagePath;
+    }
+    if (imagePath.startsWith('data:')) {
+      return `${window.location.origin}/ (image personnalisée jointe dans la fiche Admin)`;
+    }
+    const cleaned = imagePath.replace(/^\.?\//, '');
+    return `${window.location.origin}/${cleaned}`;
   };
 
-  const openDiscussionModal = (product?: Product) => {
+  const buildProductContactPayload = (
+    product?: Product | null,
+    quantity: number = 1,
+    customNote?: string
+  ) => {
+    const prod = product || activeDiscussionProduct;
+    const qty = Math.max(1, quantity || 1);
+    const originPhone = '221771149539';
+
+    if (!prod) {
+      const baseText =
+        customNote?.trim() ||
+        'Bonjour DIARRA ENERGIE & BUSINESS, je souhaite contacter l’administration pour un renseignement sur vos équipements solaires.';
+      return {
+        imageUrlAbsolue: '',
+        specsSummary: '',
+        whatsappText: baseText,
+        whatsappUrl: `https://wa.me/${originPhone}?text=${encodeURIComponent(baseText)}`,
+        emailSubject: 'Demande de renseignements — DIARRA ENERGIE & BUSINESS',
+        emailBody: baseText,
+        mailtoUrl: `mailto:contact@diarraenergie.com?subject=${encodeURIComponent(
+          'Demande de renseignements — DIARRA ENERGIE & BUSINESS'
+        )}&body=${encodeURIComponent(baseText)}`
+      };
+    }
+
+    const imageUrlAbsolue = resolveProductImageUrl(prod.imagePrincipale);
+    const specLines: string[] = [];
+    if (prod.specs?.puissance) specLines.push(`• Puissance : ${prod.specs.puissance}`);
+    if (prod.specs?.fluxLumineux) specLines.push(`• Flux lumineux : ${prod.specs.fluxLumineux}`);
+    if (prod.specs?.panneauSolaire) specLines.push(`• Panneau solaire : ${prod.specs.panneauSolaire}`);
+    if (prod.specs?.batterieType || prod.specs?.batterieCapacite) {
+      specLines.push(
+        `• Batterie : ${[prod.specs.batterieType, prod.specs.batterieCapacite].filter(Boolean).join(' ')}`
+      );
+    }
+    if (prod.specs?.autonomie) specLines.push(`• Autonomie : ${prod.specs.autonomie}`);
+    if (prod.specs?.hauteurMat) specLines.push(`• Hauteur de mât : ${prod.specs.hauteurMat}`);
+    if (prod.specs?.debitMax) specLines.push(`• Débit max : ${prod.specs.debitMax}`);
+    if (prod.specs?.hmtMax) specLines.push(`• HMT max : ${prod.specs.hmtMax}`);
+    if (prod.specs?.indiceProtection) specLines.push(`• Protection : ${prod.specs.indiceProtection}`);
+    if (prod.specs?.dimensions) specLines.push(`• Dimensions : ${prod.specs.dimensions}`);
+    if (prod.specs?.garantie) specLines.push(`• Garantie : ${prod.specs.garantie}`);
+
+    const specsSummary = specLines.join('\n');
+    const detailsBlock = [
+      `📦 PRODUIT DEMANDÉ : ${prod.nom}`,
+      `🔖 Référence : ${prod.reference || prod.id}`,
+      `📂 Catégorie : ${prod.categorie} (${prod.sousCategorie})`,
+      `🔢 Quantité souhaitée : ${qty}`,
+      prod.descriptionCourte ? `📝 Description : ${prod.descriptionCourte}` : '',
+      specsSummary ? `⚙️ Caractéristiques :\n${specsSummary}` : '',
+      imageUrlAbsolue ? `🖼️ Image du produit : ${imageUrlAbsolue}` : ''
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const whatsappText = [
+      `Bonjour DIARRA ENERGIE & BUSINESS, je suis intéressé(e) par cet équipement et souhaite contacter l'administration :`,
+      '',
+      detailsBlock,
+      customNote?.trim() ? `\n💬 Message client : ${customNote.trim()}` : ''
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const emailSubject = `Demande produit : ${prod.nom} (Réf. ${prod.reference || prod.id}) — Qté ${qty}`;
+    const emailBody = [
+      `Bonjour l'équipe DIARRA ENERGIE & BUSINESS,`,
+      '',
+      `Je souhaite obtenir des informations / commander cet équipement directement auprès de votre administration :`,
+      '',
+      detailsBlock,
+      customNote?.trim() ? `\nMessage complémentaire :\n${customNote.trim()}` : '',
+      '',
+      `Merci de me recontacter rapidement.`
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    return {
+      imageUrlAbsolue,
+      specsSummary,
+      whatsappText,
+      whatsappUrl: `https://wa.me/${originPhone}?text=${encodeURIComponent(whatsappText)}`,
+      emailSubject,
+      emailBody,
+      mailtoUrl: `mailto:contact@diarraenergie.com?subject=${encodeURIComponent(
+        emailSubject
+      )}&body=${encodeURIComponent(emailBody)}`
+    };
+  };
+
+  const buildProductSnapshot = (
+    prod?: Product | null,
+    quantity: number = 1,
+    canal?: ContactChannel
+  ): ProductInquirySnapshot | undefined => {
+    if (!prod) return undefined;
+    return {
+      id: prod.id,
+      nom: prod.nom,
+      reference: prod.reference,
+      categorie: prod.categorie,
+      sousCategorie: prod.sousCategorie,
+      descriptionCourte: prod.descriptionCourte,
+      prixFCFA: prod.prixFCFA,
+      image: prod.imagePrincipale,
+      imageUrlAbsolue: resolveProductImageUrl(prod.imagePrincipale),
+      galerie: prod.galerie,
+      quantiteSouhaitee: Math.max(1, quantity || 1),
+      specs: prod.specs,
+      canalContact: canal
+    };
+  };
+
+  const sendProductInquiryToAdmin = (params: {
+    canal: ContactChannel;
+    product?: Product | null;
+    quantity?: number;
+    message?: string;
+    clientNom?: string;
+    clientEmail?: string;
+    clientTelephone?: string;
+    clientVille?: string;
+    pageSource?: string;
+  }): ClientDiscussion => {
+    const prodToAttach = params.product !== undefined ? params.product : activeDiscussionProduct;
+    const qty = Math.max(1, params.quantity || discussionQuantity || 1);
+    const nowFormatted = new Date().toISOString().replace('T', ' ').slice(0, 16);
+
+    const senderNom =
+      params.clientNom?.trim() ||
+      currentClient?.nomComplet ||
+      'Client Visiteur';
+    const senderEmail =
+      params.clientEmail?.trim() ||
+      currentClient?.email ||
+      '';
+    const senderTel =
+      params.clientTelephone?.trim() ||
+      currentClient?.telephone ||
+      '';
+    const senderVille =
+      params.clientVille?.trim() ||
+      currentClient?.ville ||
+      selectedCountry ||
+      'Sénégal';
+
+    const canalLabel =
+      params.canal === 'whatsapp'
+        ? 'WhatsApp (+221 77 114 95 39)'
+        : params.canal === 'email'
+        ? 'Email (contact@diarraenergie.com)'
+        : 'Messagerie En Ligne';
+
+    const defaultText = prodToAttach
+      ? `[Demande via ${canalLabel}] Produit : ${prodToAttach.nom} (Réf. ${prodToAttach.reference}) · Qté : ${qty}.${
+          params.message?.trim() ? ` Message : ${params.message.trim()}` : ''
+        }`
+      : params.message?.trim() || `[Contact via ${canalLabel}] Demande d'information client.`;
+
+    const snapshot = buildProductSnapshot(prodToAttach, qty, params.canal);
+    const discId = `disc-${Date.now()}`;
+
+    const newMsg: ChatMessage = {
+      id: `msg-${Date.now()}`,
+      sender: 'client',
+      senderName: senderNom,
+      senderEmail: senderEmail || undefined,
+      senderPhone: senderTel || undefined,
+      canalContact: params.canal,
+      texte: defaultText,
+      date: nowFormatted,
+      produitId: prodToAttach?.id,
+      produitNom: prodToAttach?.nom,
+      produitImage: prodToAttach?.imagePrincipale
+    };
+
+    const newDisc: ClientDiscussion = {
+      id: discId,
+      clientId: currentClient?.id || `guest-${Date.now()}`,
+      clientNom: senderNom,
+      clientEmail: senderEmail || 'Visiteur sans email',
+      clientTelephone: senderTel || undefined,
+      clientVille: senderVille,
+      canalContact: params.canal,
+      pageSource: params.pageSource || `Page ${APP_VIEW_LABELS[activeTab] || activeTab}`,
+      produitReference: snapshot,
+      dernierMessage: defaultText,
+      dateDernierMessage: nowFormatted,
+      nbNonLusAdmin: 1,
+      nbNonLusClient: 0,
+      messages: [newMsg]
+    };
+
+    setDiscussions((prev) => {
+      // If authenticated client already has an existing thread for the SAME product, append; otherwise create/update clearly
+      if (currentClient) {
+        const idx = prev.findIndex(
+          (d) =>
+            (d.clientId === currentClient.id ||
+              (currentClient.email && d.clientEmail.toLowerCase() === currentClient.email.toLowerCase())) &&
+            (!prodToAttach || d.produitReference?.id === prodToAttach.id)
+        );
+        if (idx >= 0) {
+          const existing = prev[idx];
+          const updatedDisc: ClientDiscussion = {
+            ...existing,
+            canalContact: params.canal,
+            clientTelephone: senderTel || existing.clientTelephone,
+            clientVille: senderVille || existing.clientVille,
+            pageSource: params.pageSource || existing.pageSource,
+            produitReference: snapshot || existing.produitReference,
+            dernierMessage: defaultText,
+            dateDernierMessage: nowFormatted,
+            nbNonLusAdmin: (existing.nbNonLusAdmin || 0) + 1,
+            nbNonLusClient: 0,
+            messages: [...existing.messages, newMsg]
+          };
+          const updated = [...prev];
+          updated[idx] = updatedDisc;
+          return updated;
+        }
+      }
+      return [newDisc, ...prev];
+    });
+
+    try {
+      playPaymentChime();
+    } catch {
+      // ignore if audio not initialized
+    }
+
+    showToast(
+      prodToAttach
+        ? `Toutes les informations de "${prodToAttach.nom}" (avec image) ont été transmises à l'Admin via ${canalLabel}.`
+        : `Votre message a été transmis à l'Administration via ${canalLabel}.`
+    );
+
+    return newDisc;
+  };
+
+  const openWhatsAppChat = (product?: Product, customMsg?: string, quantity: number = 1) => {
+    const prodToUse = product || activeDiscussionProduct;
+    const payload = buildProductContactPayload(prodToUse, quantity, customMsg);
+    sendProductInquiryToAdmin({
+      canal: 'whatsapp',
+      product: prodToUse,
+      quantity,
+      message: customMsg
+    });
+    const link = document.createElement('a');
+    link.href = payload.whatsappUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const openDiscussionModal = (product?: Product, quantity: number = 1) => {
     if (product) {
       setActiveDiscussionProduct(product);
     }
-    // Propose the two discussion choices: WhatsApp or Online Chat!
+    setDiscussionQuantity(Math.max(1, quantity || 1));
+    // Propose the 3 direct contact channels: WhatsApp, Email, and En ligne
     setIsDiscussionChoiceOpen(true);
   };
 
@@ -832,15 +1172,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsDiscussionChoiceOpen(false);
 
     if (isAdminAuthenticated) {
-      showToast("Session Administrateur active : consultez l'onglet Discussions dans le panneau d'administration.");
+      showToast("Session Administrateur active : consultez l'onglet Discussions Clients dans le panneau Admin.");
       setActiveTab('admin');
-      return;
-    }
-
-    if (!currentClient) {
-      setIsDiscussionPending(true);
-      openAuthModal('login');
-      showToast("Connectez-vous ou créez un compte (Google, Facebook ou Email) pour discuter en ligne avec l'administration.");
       return;
     }
 
@@ -859,20 +1192,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     pageSource?: string,
     discussionId?: string
   ) => {
-    if (!texte.trim() || !currentClient) return;
+    if (!texte.trim()) return;
 
     const prodToAttach = produit || activeDiscussionProduct || undefined;
     const nowFormatted = new Date().toISOString().replace('T', ' ').slice(0, 16);
+    const snapshot = buildProductSnapshot(prodToAttach, discussionQuantity, 'en_ligne');
+
+    if (!currentClient) {
+      sendProductInquiryToAdmin({
+        canal: 'en_ligne',
+        product: prodToAttach,
+        quantity: discussionQuantity,
+        message: texte.trim(),
+        pageSource
+      });
+      return;
+    }
 
     const newMsg: ChatMessage = {
       id: `msg-${Date.now()}`,
       sender: 'client',
       senderName: currentClient.nomComplet,
       senderEmail: currentClient.email,
+      senderPhone: currentClient.telephone,
+      canalContact: 'en_ligne',
       texte: texte.trim(),
       date: nowFormatted,
       produitId: prodToAttach?.id,
-      produitNom: prodToAttach?.nom
+      produitNom: prodToAttach?.nom,
+      produitImage: prodToAttach?.imagePrincipale
     };
 
     setDiscussions((prev) => {
@@ -887,20 +1235,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const existing = prev[idx];
         const updatedDisc: ClientDiscussion = {
           ...existing,
+          canalContact: 'en_ligne',
           dernierMessage: texte.trim(),
           dateDernierMessage: nowFormatted,
           nbNonLusAdmin: (existing.nbNonLusAdmin || 0) + 1,
           nbNonLusClient: 0,
           pageSource: pageSource || existing.pageSource || (`Page ${APP_VIEW_LABELS[activeTab] || activeTab}`),
-          produitReference: prodToAttach
-            ? {
-                id: prodToAttach.id,
-                nom: prodToAttach.nom,
-                reference: prodToAttach.reference,
-                prixFCFA: prodToAttach.prixFCFA,
-                image: prodToAttach.imagePrincipale
-              }
-            : existing.produitReference,
+          produitReference: snapshot || existing.produitReference,
           messages: [...existing.messages, newMsg]
         };
         const updated = [...prev];
@@ -913,16 +1254,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           clientNom: currentClient.nomComplet,
           clientEmail: currentClient.email,
           clientTelephone: currentClient.telephone,
+          clientVille: currentClient.ville,
+          canalContact: 'en_ligne',
           pageSource: pageSource || (`Page ${APP_VIEW_LABELS[activeTab] || activeTab}`),
-          produitReference: prodToAttach
-            ? {
-                id: prodToAttach.id,
-                nom: prodToAttach.nom,
-                reference: prodToAttach.reference,
-                prixFCFA: prodToAttach.prixFCFA,
-                image: prodToAttach.imagePrincipale
-              }
-            : undefined,
+          produitReference: snapshot,
           dernierMessage: texte.trim(),
           dateDernierMessage: nowFormatted,
           nbNonLusAdmin: 1,
@@ -933,7 +1268,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     });
 
-    showToast("Votre réponse a été transmise à l'équipe DIARRA ENERGIE.");
+    try {
+      playPaymentChime();
+    } catch {
+      // ignore
+    }
+    showToast("Votre message et la fiche produit complète ont été transmis à l'Administration DIARRA ENERGIE.");
   };
 
   const sendMessageAsAdmin = (discussionId: string, texte: string) => {
@@ -1209,6 +1549,278 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return true;
   };
 
+  // 2.8 Client Favorites / Liked Products (Isolated per client + merged from guest)
+  const [guestFavorites, setGuestFavorites] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('deb_favorites_guest');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('deb_favorites_guest', JSON.stringify(guestFavorites));
+    } catch {
+      // ignore
+    }
+  }, [guestFavorites]);
+
+  const favorites = useMemo<string[]>(() => {
+    if (currentClient) {
+      if (Array.isArray(currentClient.favoris)) {
+        return currentClient.favoris;
+      }
+      try {
+        const saved = localStorage.getItem(`deb_favorites_${currentClient.id}`);
+        return saved ? JSON.parse(saved) : [];
+      } catch {
+        return [];
+      }
+    }
+    return guestFavorites;
+  }, [currentClient, guestFavorites]);
+
+  const favoriteProducts = useMemo<Product[]>(() => {
+    return products.filter((p) => favorites.includes(p.id));
+  }, [products, favorites]);
+
+  const isFavorite = useCallback(
+    (productId: string) => favorites.includes(productId),
+    [favorites]
+  );
+
+  const toggleFavorite = useCallback(
+    (product: Product) => {
+      if (isAdminAuthenticated) {
+        showToast("Session Administrateur active : basculez en mode client pour gérer vos favoris.");
+        return;
+      }
+
+      if (currentClient) {
+        const existingFavs = Array.isArray(currentClient.favoris)
+          ? currentClient.favoris
+          : favorites;
+        const alreadyFav = existingFavs.includes(product.id);
+        const nextFavs = alreadyFav
+          ? existingFavs.filter((id) => id !== product.id)
+          : [product.id, ...existingFavs];
+
+        const updatedClient: ClientAccount = {
+          ...currentClient,
+          favoris: nextFavs
+        };
+        setCurrentClient(updatedClient);
+        setClients((prev) =>
+          prev.map((c) => (c.id === updatedClient.id ? updatedClient : c))
+        );
+        try {
+          localStorage.setItem(`deb_favorites_${currentClient.id}`, JSON.stringify(nextFavs));
+        } catch {
+          // ignore
+        }
+        showToast(
+          alreadyFav
+            ? `Retiré de vos favoris : ${product.nom}`
+            : `Ajouté à vos produits aimés ❤️ : ${product.nom}`
+        );
+      } else {
+        setGuestFavorites((prev) => {
+          const alreadyFav = prev.includes(product.id);
+          const next = alreadyFav
+            ? prev.filter((id) => id !== product.id)
+            : [product.id, ...prev];
+          showToast(
+            alreadyFav
+              ? `Retiré de vos favoris : ${product.nom}`
+              : `Ajouté à vos produits aimés ❤️ : ${product.nom}`
+          );
+          return next;
+        });
+      }
+    },
+    [currentClient, favorites, isAdminAuthenticated]
+  );
+
+  const updateClientProfile = (updates: {
+    prenom?: string;
+    nom?: string;
+    telephone?: string;
+    ville?: string;
+    pays?: TargetCountry;
+    adresse?: string;
+    typeClient?: 'particulier' | 'entreprise' | 'collectivite';
+    raisonSociale?: string;
+  }) => {
+    if (!currentClient) return;
+    const nextPrenom = updates.prenom !== undefined ? updates.prenom.trim() : currentClient.prenom;
+    const nextNom = updates.nom !== undefined ? updates.nom.trim() : currentClient.nom;
+    const nextClient: ClientAccount = {
+      ...currentClient,
+      prenom: nextPrenom || currentClient.prenom,
+      nom: nextNom || currentClient.nom,
+      nomComplet: `${nextPrenom || currentClient.prenom} ${nextNom || currentClient.nom}`.trim(),
+      telephone: updates.telephone !== undefined ? updates.telephone.trim() : currentClient.telephone,
+      ville: updates.ville !== undefined ? updates.ville.trim() : currentClient.ville,
+      pays: updates.pays !== undefined ? updates.pays : currentClient.pays,
+      adresse: updates.adresse !== undefined ? updates.adresse.trim() : currentClient.adresse,
+      typeClient: updates.typeClient !== undefined ? updates.typeClient : currentClient.typeClient,
+      raisonSociale:
+        updates.raisonSociale !== undefined
+          ? updates.raisonSociale.trim() || undefined
+          : currentClient.raisonSociale
+    };
+
+    setCurrentClient(nextClient);
+    setClients((prev) => prev.map((c) => (c.id === nextClient.id ? nextClient : c)));
+    showToast('Vos paramètres de profil et adresse ont été enregistrés.');
+  };
+
+  const changeClientPassword = (
+    currentPassword: string,
+    newPassword: string
+  ): { ok: boolean; error?: string } => {
+    if (!currentClient) {
+      return { ok: false, error: 'Aucun compte client connecté.' };
+    }
+    const cleanNew = newPassword.trim();
+    if (cleanNew.length < 8) {
+      return { ok: false, error: 'Le nouveau mot de passe doit contenir au moins 8 caractères.' };
+    }
+    if (currentClient.motDePasse && currentClient.authProvider !== 'google' && currentClient.authProvider !== 'facebook' && currentClient.authProvider !== 'twitter') {
+      if (currentPassword.trim() !== currentClient.motDePasse) {
+        return { ok: false, error: 'Le mot de passe actuel est incorrect.' };
+      }
+    } else if (currentClient.motDePasse && currentPassword.trim() && currentPassword.trim() !== currentClient.motDePasse) {
+      return { ok: false, error: 'Le mot de passe actuel saisi ne correspond pas.' };
+    }
+
+    const updated: ClientAccount = {
+      ...currentClient,
+      motDePasse: cleanNew
+    };
+    setCurrentClient(updated);
+    setClients((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    showToast('Votre mot de passe a été modifié avec succès.');
+    return { ok: true };
+  };
+
+  const syncOAuthClientSession = useCallback(
+    (oauthUser: {
+      provider: 'google' | 'facebook' | 'twitter';
+      oidcSub: string;
+      email?: string;
+      name?: string;
+      firstName?: string;
+      lastName?: string;
+      avatarUrl?: string;
+      emailVerified?: boolean;
+      protocol?: string;
+    }): ClientAccount => {
+      const normalizedEmail = (
+        oauthUser.email ||
+        `${oauthUser.provider}_${oauthUser.oidcSub}@oauth.diarraenergie.local`
+      )
+        .trim()
+        .toLowerCase();
+
+      const existing = clients.find(
+        (c) =>
+          (c.oidcSub && c.oidcSub === oauthUser.oidcSub && c.authProvider === oauthUser.provider) ||
+          c.email.toLowerCase() === normalizedEmail
+      );
+
+      let activeClient: ClientAccount;
+      if (existing) {
+        const mergedFavs = Array.from(
+          new Set([...(existing.favoris || []), ...guestFavorites])
+        );
+        activeClient = {
+          ...existing,
+          authProvider: oauthUser.provider,
+          authProtocol: oauthUser.protocol || 'OAuth 2.0 + OpenID Connect (OIDC)',
+          oidcSub: oauthUser.oidcSub,
+          avatarUrl: oauthUser.avatarUrl || existing.avatarUrl,
+          emailVerified: oauthUser.emailVerified ?? existing.emailVerified,
+          favoris: mergedFavs
+        };
+        setClients((prev) =>
+          prev.map((c) => (c.id === activeClient.id ? activeClient : c))
+        );
+      } else {
+        const firstName = oauthUser.firstName || oauthUser.name?.split(' ')[0] || 'Client';
+        const lastName =
+          oauthUser.lastName ||
+          oauthUser.name?.split(' ').slice(1).join(' ') ||
+          oauthUser.provider.toUpperCase();
+        activeClient = {
+          id: `cli-${oauthUser.provider}-${Date.now()}`,
+          nom: lastName,
+          prenom: firstName,
+          nomComplet: oauthUser.name || `${firstName} ${lastName}`,
+          email: normalizedEmail,
+          telephone: '',
+          ville: 'Dakar',
+          pays: selectedCountry || 'Sénégal',
+          adresse: '',
+          typeClient: 'particulier',
+          dateInscription: new Date().toISOString().slice(0, 10),
+          favoris: [...guestFavorites],
+          authProvider: oauthUser.provider,
+          authProtocol: oauthUser.protocol || 'OAuth 2.0 + OpenID Connect (OIDC)',
+          oidcSub: oauthUser.oidcSub,
+          avatarUrl: oauthUser.avatarUrl,
+          emailVerified: oauthUser.emailVerified
+        };
+        setClients((prev) => [activeClient, ...prev]);
+      }
+
+      if (guestFavorites.length > 0) {
+        setGuestFavorites([]);
+      }
+      setCurrentClient(activeClient);
+      try {
+        localStorage.setItem('deb_remember_client_id', activeClient.id);
+        localStorage.setItem('deb_saved_client_email', activeClient.email);
+        localStorage.setItem(
+          `deb_favorites_${activeClient.id}`,
+          JSON.stringify(activeClient.favoris || [])
+        );
+      } catch {
+        // ignore
+      }
+      setIsAuthModalOpen(false);
+      if (activeDiscussionProduct || isDiscussionPending) {
+        setIsDiscussionModalOpen(true);
+        setIsDiscussionPending(false);
+      }
+      return activeClient;
+    },
+    [clients, guestFavorites, selectedCountry, activeDiscussionProduct, isDiscussionPending]
+  );
+
+  // Hydrate server OAuth 2.0 / OIDC session cookie if present on mount
+  useEffect(() => {
+    if (isAdminAuthenticated) return;
+    fetch('/api/auth/status', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.connected && data?.user) {
+          if (
+            !currentClient ||
+            currentClient.oidcSub !== data.user.oidcSub ||
+            currentClient.authProvider !== data.user.provider
+          ) {
+            syncOAuthClientSession(data.user);
+          }
+        }
+      })
+      .catch(() => {
+        // Ignore when offline
+      });
+  }, []);
+
   const logoutClient = () => {
     const prevName = currentClient ? `${currentClient.prenom} ${currentClient.nom}` : '';
     setCurrentClient(null);
@@ -1220,6 +1832,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch {
       setCart([]);
     }
+    fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'include'
+    }).catch(() => {
+      // ignore
+    });
     showToast(prevName ? `Déconnexion réussie (${prevName}).` : 'Session client fermée.');
   };
 
@@ -1659,17 +2277,93 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Article conseil publié.');
   };
 
-  // Non-blocking background sync to backend /api/database/sync so API & JSON dumps stay up to date
+  // Hydrate catalog edits, quotes & discussions from backend /api/database on mount (cross-device live sync)
+  const [hasHydratedFromServer, setHasHydratedFromServer] = useState(false);
+
   useEffect(() => {
+    let active = true;
+    fetch('/api/database')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.tables) return;
+        const serverSynced = Boolean(data.metadata?.syncedFromClient);
+        if (serverSynced) {
+          const serverProducts = data.tables.products;
+          if (
+            Array.isArray(serverProducts) &&
+            serverProducts.length > 0 &&
+            serverProducts[0]?.imagePrincipale
+          ) {
+            setProducts(serverProducts);
+          }
+          if (Array.isArray(data.tables.quotes) && data.tables.quotes.length > 0) {
+            setQuotes(data.tables.quotes);
+          }
+          if (Array.isArray(data.tables.discussions) && data.tables.discussions.length > 0) {
+            setDiscussions(data.tables.discussions);
+          }
+        }
+      })
+      .catch(() => {
+        // Silently ignore if running on static hosting without Express backend
+      })
+      .finally(() => {
+        if (active) setHasHydratedFromServer(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Refresh latest visitor quotes & discussions when admin opens the Admin dashboard
+  useEffect(() => {
+    if (!isAdminAuthenticated || activeTab !== 'admin') return;
+    fetch('/api/database')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.tables || !data.metadata?.syncedFromClient) return;
+        if (Array.isArray(data.tables.quotes)) {
+          setQuotes((prev) => {
+            const map = new Map(prev.map((q) => [q.id, q]));
+            for (const sq of data.tables.quotes) {
+              if (sq?.id && !map.has(sq.id)) map.set(sq.id, sq);
+            }
+            return Array.from(map.values());
+          });
+        }
+        if (Array.isArray(data.tables.discussions)) {
+          setDiscussions((prev) => {
+            const map = new Map(prev.map((d) => [d.id, d]));
+            for (const sd of data.tables.discussions) {
+              if (!sd?.id) continue;
+              const existing = map.get(sd.id);
+              if (!existing || (sd.messages?.length || 0) > (existing.messages?.length || 0)) {
+                map.set(sd.id, sd);
+              }
+            }
+            return Array.from(map.values());
+          });
+        }
+      })
+      .catch(() => {
+        // ignore offline
+      });
+  }, [isAdminAuthenticated, activeTab]);
+
+  // Non-blocking background sync to backend /api/database/sync after initial hydration
+  useEffect(() => {
+    if (!hasHydratedFromServer) return;
     const timer = setTimeout(() => {
       fetch('/api/database/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          isAdminSync: isAdminAuthenticated,
           products,
           orders,
           quotes,
           clients: clients.map(({ motDePasse: _pw, ...safeClient }) => safeClient),
+          discussions,
           paymentAlerts
         })
       }).catch(() => {
@@ -1677,7 +2371,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
     }, 600);
     return () => clearTimeout(timer);
-  }, [products, orders, quotes, clients, paymentAlerts]);
+  }, [hasHydratedFromServer, isAdminAuthenticated, products, orders, quotes, clients, discussions, paymentAlerts]);
 
   // Currency Formatter
   const formatPrice = (amountFCFA: number): string => {
@@ -1765,6 +2459,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         registerClient,
         logoutClient,
         switchClient,
+        updateClientProfile,
+        changeClientPassword,
+        favorites,
+        favoriteProducts,
+        isFavorite,
+        toggleFavorite,
+        syncOAuthClientSession,
         isAuthModalOpen,
         openAuthModal,
         closeAuthModal,
@@ -1780,6 +2481,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         discussions,
         clientDiscussions,
         activeDiscussionProduct,
+        discussionQuantity,
+        setDiscussionQuantity,
         isDiscussionChoiceOpen,
         isDiscussionModalOpen,
         isDiscussionPending,
@@ -1788,6 +2491,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         openOnlineChatModal,
         closeDiscussionModal,
         openWhatsAppChat,
+        buildProductContactPayload,
+        sendProductInquiryToAdmin,
         sendMessageAsClient,
         sendMessageAsAdmin,
         markDiscussionAsReadByAdmin,

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Product, OrderStatus, QuoteStatus, ProductCategory } from '../../types';
+import { EmailLogoIcon, WhatsAppLogoIcon } from '../common/BrandChannelIcons';
 import {
   ShieldCheck,
   Package,
@@ -52,7 +53,10 @@ import {
   Droplets,
   Zap,
   X,
-  PhoneCall
+  PhoneCall,
+  Globe,
+  MapPin,
+  Coins
 } from 'lucide-react';
 import { AdminLoginView } from './AdminLoginView';
 
@@ -67,6 +71,8 @@ export const AdminView: React.FC = () => {
     quotes,
     updateQuoteStatus,
     formatPrice,
+    currency,
+    setCurrency,
     setActiveTab,
     showToast,
     isAdminAuthenticated,
@@ -599,6 +605,23 @@ export const AdminView: React.FC = () => {
             </div>
           )}
 
+          {/* Admin-only Currency Switcher for internal pricing management */}
+          <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+            <Coins className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+            <span className="text-[11px] font-semibold text-slate-600 hidden md:inline">Devise Admin :</span>
+            <select
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value as 'XOF' | 'EUR' | 'USD' | 'CNY')}
+              className="bg-transparent font-bold text-slate-900 text-xs focus:outline-none cursor-pointer"
+              aria-label="Devise d'affichage administrateur"
+            >
+              <option value="XOF">FCFA (XOF)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="USD">USD ($)</option>
+              <option value="CNY">CNY (¥)</option>
+            </select>
+          </div>
+
           <button
             onClick={openSunLuminModal}
             className="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs rounded-lg transition-colors flex items-center gap-1.5 shadow-xs"
@@ -640,6 +663,71 @@ export const AdminView: React.FC = () => {
         </div>
       </div>
 
+      {/* Real-time New Client Product Inquiry Banner */}
+      {(() => {
+        const unreadInquiries = discussions.filter((d) => d.nbNonLusAdmin > 0);
+        const totalUnreadMsgs = unreadInquiries.reduce((s, d) => s + d.nbNonLusAdmin, 0);
+        if (totalUnreadMsgs <= 0) return null;
+        const latest = unreadInquiries[0];
+        const channelLabel =
+          latest?.canalContact === 'whatsapp'
+            ? 'WhatsApp'
+            : latest?.canalContact === 'email'
+            ? 'Email Direct'
+            : 'Discussion en ligne';
+
+        return (
+          <div className="bg-gradient-to-r from-emerald-900 via-slate-900 to-emerald-950 text-white p-4 sm:p-5 rounded-2xl shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-emerald-500/50">
+            <div className="flex items-center gap-3.5 min-w-0">
+              {latest?.produitReference?.image ? (
+                <img
+                  src={latest.produitReference.image}
+                  alt={latest.produitReference.nom}
+                  className="w-14 h-14 rounded-xl object-cover border-2 border-amber-400 bg-white shrink-0"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-xl bg-amber-400/20 flex items-center justify-center shrink-0">
+                  <Bell className="w-6 h-6 text-amber-400 animate-bounce" />
+                </div>
+              )}
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-heading font-black text-sm sm:text-base tracking-wide text-amber-300">
+                    📩 NOUVELLE DEMANDE PRODUIT CLIENT ({totalUnreadMsgs})
+                  </span>
+                  <span className="bg-emerald-500 text-slate-950 font-mono text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
+                    Canal : {channelLabel}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-100 mt-1 leading-relaxed truncate">
+                  <strong>{latest.clientNom}</strong>
+                  {latest.clientTelephone ? ` (${latest.clientTelephone})` : ''} souhaite des infos sur :{' '}
+                  <strong className="text-amber-300">
+                    {latest.produitReference?.nom || 'Demande générale'}
+                  </strong>
+                  {latest.produitReference?.quantiteSouhaitee
+                    ? ` · Qté : ${latest.produitReference.quantiteSouhaitee}`
+                    : ''}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                setAdminTab('discussions');
+                if (latest) {
+                  setSelectedDiscussionId(latest.id);
+                  markDiscussionAsReadByAdmin(latest.id);
+                }
+              }}
+              className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs rounded-xl shadow-xs transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>Ouvrir la fiche & répondre</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        );
+      })()}
+
       {/* Real-time Payment & Intent Notification Banner */}
       {unreadPaymentAlertsCount > 0 && (
         <div className="bg-gradient-to-r from-amber-600 via-rose-600 to-amber-700 text-white p-4 sm:p-5 rounded-2xl shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-amber-300">
@@ -653,13 +741,11 @@ export const AdminView: React.FC = () => {
                   🔔 ALERTE DIRECTE : {unreadPaymentAlertsCount} NOUVELLE(S) ALERTE(S) CLIENT
                 </span>
                 <span className="bg-white text-slate-900 font-mono text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
-                  Paiement en ligne / Wave / OM
+                  Historique / Suivi
                 </span>
               </div>
               <p className="text-xs text-white/95 mt-1 leading-relaxed">
-                {paymentAlerts.some((a) => a.statut === 'non_lu' && a.kind === 'intention_paiement')
-                  ? '🛒 Un client est actuellement sur la page de paiement pour régler ses achats ! Vous pouvez l’assister immédiatement ou vérifier la réception des fonds.'
-                  : 'Des règlements clients viennent d’être confirmés avec accusé SMS expédié automatiquement à la Direction (+221 77 114 95 39).'}
+                Des notifications de suivi viennent d’être enregistrées pour la Direction (+221 77 114 95 39).
               </p>
             </div>
           </div>
@@ -2347,7 +2433,7 @@ export const AdminView: React.FC = () => {
                                 className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold text-xs transition-colors flex items-center gap-1.5"
                                 title="Contacter le client sur WhatsApp"
                               >
-                                <MessageCircle className="w-3.5 h-3.5" />
+                                <WhatsAppLogoIcon className="w-4 h-4 rounded-sm" />
                                 <span>WhatsApp direct</span>
                               </a>
                             </>
@@ -2656,25 +2742,73 @@ export const AdminView: React.FC = () => {
                           </div>
                         </div>
 
-                        {/* Page Source Tag */}
-                        {disc.pageSource && (
-                          <div className="flex items-center gap-1 text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded w-max">
-                            <Compass className="w-3 h-3 text-amber-600" />
-                            <span>Origine : {disc.pageSource}</span>
-                          </div>
-                        )}
+                        {/* Page Source & Channel Tags */}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {disc.canalContact && (
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1 ${
+                                disc.canalContact === 'whatsapp'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : disc.canalContact === 'email'
+                                  ? 'bg-sky-100 text-sky-800'
+                                  : 'bg-amber-100 text-amber-900'
+                              }`}
+                            >
+                              {disc.canalContact === 'whatsapp' ? (
+                                <WhatsAppLogoIcon className="w-3.5 h-3.5" />
+                              ) : disc.canalContact === 'email' ? (
+                                <EmailLogoIcon className="w-3.5 h-3.5" />
+                              ) : (
+                                <Globe className="w-3 h-3" />
+                              )}
+                              <span>
+                                {disc.canalContact === 'whatsapp'
+                                  ? 'WhatsApp'
+                                  : disc.canalContact === 'email'
+                                  ? 'Email'
+                                  : 'En ligne'}
+                              </span>
+                            </span>
+                          )}
+                          {disc.pageSource && (
+                            <span className="flex items-center gap-1 text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+                              <Compass className="w-3 h-3 text-amber-600" />
+                              <span>{disc.pageSource}</span>
+                            </span>
+                          )}
+                          {disc.clientTelephone && (
+                            <span className="flex items-center gap-1 text-[10px] font-mono text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+                              <Phone className="w-2.5 h-2.5 text-emerald-600" />
+                              <span>{disc.clientTelephone}</span>
+                            </span>
+                          )}
+                        </div>
 
                         {/* Attached Product Snippet */}
                         {disc.produitReference && (
-                          <div className="flex items-center gap-2 p-1.5 bg-white border border-slate-200 rounded-lg text-[11px] text-slate-700">
+                          <div className="flex items-center gap-2.5 p-2 bg-white border border-slate-200 rounded-lg text-[11px] text-slate-700">
                             {disc.produitReference.image ? (
                               <img
                                 src={disc.produitReference.image}
                                 alt={disc.produitReference.nom}
-                                className="w-7 h-7 rounded object-cover border border-slate-100 shrink-0"
+                                className="w-9 h-9 rounded object-cover border border-slate-100 shrink-0"
                               />
                             ) : null}
-                            <span className="font-medium truncate">{disc.produitReference.nom}</span>
+                            <div className="min-w-0 flex-1">
+                              <span className="font-bold text-slate-900 block truncate">
+                                {disc.produitReference.nom}
+                              </span>
+                              <div className="flex items-center gap-2 text-[10px] text-slate-500 font-mono">
+                                {disc.produitReference.reference && (
+                                  <span>Réf: {disc.produitReference.reference}</span>
+                                )}
+                                {disc.produitReference.quantiteSouhaitee && (
+                                  <span className="font-bold text-amber-700">
+                                    · Qté: {disc.produitReference.quantiteSouhaitee}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
                           </div>
                         )}
 
@@ -2708,22 +2842,69 @@ export const AdminView: React.FC = () => {
                   );
                 }
 
+                const cleanClientPhone = (activeDisc.clientTelephone || '').replace(/[^\d]/g, '');
+                const hasValidClientEmail = Boolean(
+                  activeDisc.clientEmail &&
+                    activeDisc.clientEmail.includes('@') &&
+                    !activeDisc.clientEmail.includes('non-renseigne')
+                );
+                const matchedProduct = activeDisc.produitReference
+                  ? products.find((p) => p.id === activeDisc.produitReference?.id) ||
+                    products.find((p) =>
+                      p.nom.toLowerCase().includes(activeDisc.produitReference?.nom.toLowerCase() || '')
+                    )
+                  : undefined;
+
+                const prodSpecs = activeDisc.produitReference?.specs || matchedProduct?.specs;
+                const specItems: Array<{ label: string; value: string }> = [];
+                if (prodSpecs?.puissance) specItems.push({ label: 'Puissance', value: prodSpecs.puissance });
+                if (prodSpecs?.fluxLumineux) specItems.push({ label: 'Flux lumineux', value: prodSpecs.fluxLumineux });
+                if (prodSpecs?.panneauSolaire) specItems.push({ label: 'Panneau PV', value: prodSpecs.panneauSolaire });
+                if (prodSpecs?.batterieType || prodSpecs?.batterieCapacite) {
+                  specItems.push({
+                    label: 'Batterie',
+                    value: [prodSpecs.batterieType, prodSpecs.batterieCapacite].filter(Boolean).join(' · ')
+                  });
+                }
+                if (prodSpecs?.autonomie) specItems.push({ label: 'Autonomie', value: prodSpecs.autonomie });
+                if (prodSpecs?.hauteurMat) specItems.push({ label: 'Hauteur mât', value: prodSpecs.hauteurMat });
+                if (prodSpecs?.debitMax) specItems.push({ label: 'Débit max', value: prodSpecs.debitMax });
+                if (prodSpecs?.hmtMax) specItems.push({ label: 'HMT max', value: prodSpecs.hmtMax });
+                if (prodSpecs?.indiceProtection) specItems.push({ label: 'Protection IP/IK', value: prodSpecs.indiceProtection });
+                if (prodSpecs?.dimensions) specItems.push({ label: 'Dimensions', value: prodSpecs.dimensions });
+                if (prodSpecs?.garantie) specItems.push({ label: 'Garantie', value: prodSpecs.garantie });
+
                 return (
                   <>
                     {/* Top Active Bar */}
                     <div className="p-4 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800">
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-heading font-extrabold text-sm text-white">
                             {activeDisc.clientNom}
                           </h3>
-                          <span className="text-[10px] bg-slate-800 text-amber-300 font-semibold px-2 py-0.5 rounded border border-slate-700">
-                            Client Vérifié
-                          </span>
+                          {activeDisc.canalContact && (
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
+                                activeDisc.canalContact === 'whatsapp'
+                                  ? 'bg-emerald-500 text-slate-950'
+                                  : activeDisc.canalContact === 'email'
+                                  ? 'bg-sky-400 text-slate-950'
+                                  : 'bg-amber-400 text-slate-950'
+                              }`}
+                            >
+                              Via{' '}
+                              {activeDisc.canalContact === 'whatsapp'
+                                ? 'WhatsApp'
+                                : activeDisc.canalContact === 'email'
+                                ? 'Email'
+                                : 'En ligne'}
+                            </span>
+                          )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400 mt-1">
-                          <span className="flex items-center gap-1">
-                            <Mail className="w-3 h-3 text-amber-400" />
+                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300 mt-1.5">
+                          <span className="flex items-center gap-1.5">
+                            <EmailLogoIcon className="w-3.5 h-3.5" />
                             <span>{activeDisc.clientEmail}</span>
                           </span>
                           {activeDisc.clientTelephone && (
@@ -2732,11 +2913,41 @@ export const AdminView: React.FC = () => {
                               <span>{activeDisc.clientTelephone}</span>
                             </span>
                           )}
+                          {activeDisc.clientVille && (
+                            <span className="flex items-center gap-1">
+                              <MapPin className="w-3 h-3 text-sky-400" />
+                              <span>{activeDisc.clientVille}</span>
+                            </span>
+                          )}
                         </div>
                       </div>
 
-                      {activeDisc.pageSource && (
-                        <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        {cleanClientPhone.length >= 8 && (
+                          <a
+                            href={`https://wa.me/${cleanClientPhone}?text=${encodeURIComponent(
+                              `Bonjour ${activeDisc.clientNom}, DIARRA ENERGIE & BUSINESS fait suite à votre demande concernant : ${activeDisc.produitReference?.nom || 'nos équipements'}.`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors"
+                          >
+                            <WhatsAppLogoIcon className="w-4 h-4 rounded-sm" />
+                            <span>WhatsApp</span>
+                          </a>
+                        )}
+                        {hasValidClientEmail && (
+                          <a
+                            href={`mailto:${activeDisc.clientEmail}?subject=${encodeURIComponent(
+                              `Réponse DIARRA ENERGIE — ${activeDisc.produitReference?.nom || 'Votre demande'}`
+                            )}`}
+                            className="bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors"
+                          >
+                            <EmailLogoIcon className="w-4 h-4" />
+                            <span>Email</span>
+                          </a>
+                        )}
+                        {activeDisc.pageSource && (
                           <button
                             type="button"
                             onClick={() => {
@@ -2751,68 +2962,152 @@ export const AdminView: React.FC = () => {
                               else if (s.includes('devis')) setActiveTab('devis');
                               else setActiveTab('boutique');
                             }}
-                            className="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-2xs transition-all active:scale-95"
+                            className="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow-2xs transition-all active:scale-95 cursor-pointer"
                             title="Ouvrir la page visitée par le client"
                           >
                             <Eye className="w-3.5 h-3.5 text-slate-950" />
-                            <span>Voir la page ({activeDisc.pageSource})</span>
+                            <span>Page ({activeDisc.pageSource})</span>
                           </button>
-                        </div>
-                      )}
+                        )}
+                      </div>
                     </div>
 
-                    {/* Attached Product Box in Admin */}
+                    {/* Full Transmitted Product Card in Admin */}
                     {activeDisc.produitReference && (
-                      <div className="bg-amber-50/80 border-b border-amber-200 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          {activeDisc.produitReference.image && (
-                            <img
-                              src={activeDisc.produitReference.image}
-                              alt={activeDisc.produitReference.nom}
-                              className="w-12 h-12 rounded-lg object-cover border border-amber-200 bg-white shrink-0"
-                            />
-                          )}
-                          <div className="min-w-0">
-                            <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">
-                              Équipement concerné par la question :
-                            </span>
-                            <h4 className="font-heading font-bold text-xs sm:text-sm text-slate-900 truncate">
-                              {activeDisc.produitReference.nom}
-                            </h4>
-                            {activeDisc.produitReference.prixFCFA ? (
-                              <span className="font-mono font-bold text-xs text-amber-900">
-                                {formatPrice(activeDisc.produitReference.prixFCFA)}
-                              </span>
-                            ) : null}
+                      <div className="bg-amber-50/80 border-b border-amber-200 p-4 space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                          <div className="flex items-start gap-3.5 min-w-0">
+                            {activeDisc.produitReference.image && (
+                              <div className="shrink-0 space-y-1">
+                                <img
+                                  src={activeDisc.produitReference.image}
+                                  alt={activeDisc.produitReference.nom}
+                                  className="w-20 h-20 rounded-xl object-cover border-2 border-amber-300 bg-white shadow-xs"
+                                />
+                                {activeDisc.produitReference.imageUrlAbsolue &&
+                                  activeDisc.produitReference.imageUrlAbsolue.startsWith('http') && (
+                                    <a
+                                      href={activeDisc.produitReference.imageUrlAbsolue}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-[10px] font-semibold text-amber-800 hover:underline flex items-center justify-center gap-1"
+                                    >
+                                      <ExternalLink className="w-2.5 h-2.5" />
+                                      <span>Image</span>
+                                    </a>
+                                  )}
+                              </div>
+                            )}
+
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-[10px] font-extrabold text-amber-900 uppercase tracking-wider bg-amber-200/70 px-2 py-0.5 rounded">
+                                  Fiche Produit Reçue du Client
+                                </span>
+                                {(activeDisc.produitReference.categorie || activeDisc.produitReference.sousCategorie) && (
+                                  <span className="text-[10px] font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-amber-200">
+                                    {[activeDisc.produitReference.categorie, activeDisc.produitReference.sousCategorie]
+                                      .filter(Boolean)
+                                      .join(' · ')}
+                                  </span>
+                                )}
+                                {activeDisc.produitReference.quantiteSouhaitee && (
+                                  <span className="text-[10px] font-black text-white bg-slate-900 px-2 py-0.5 rounded">
+                                    Quantité demandée : {activeDisc.produitReference.quantiteSouhaitee}
+                                  </span>
+                                )}
+                              </div>
+
+                              <h4 className="font-heading font-extrabold text-sm sm:text-base text-slate-900 leading-snug">
+                                {activeDisc.produitReference.nom}
+                              </h4>
+
+                              <div className="flex flex-wrap items-center gap-3 text-xs">
+                                {activeDisc.produitReference.reference && (
+                                  <span className="font-mono text-slate-700 bg-white px-2 py-0.5 rounded border border-amber-200">
+                                    Réf : {activeDisc.produitReference.reference}
+                                  </span>
+                                )}
+                                {(activeDisc.produitReference.prixFCFA || matchedProduct?.prixFCFA) ? (
+                                  <span className="font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                    Tarif Admin :{' '}
+                                    {formatPrice(
+                                      activeDisc.produitReference.prixFCFA ||
+                                        matchedProduct?.prixFCFA ||
+                                        0
+                                    )}
+                                  </span>
+                                ) : null}
+                              </div>
+
+                              {activeDisc.produitReference.descriptionCourte && (
+                                <p className="text-[11px] text-slate-600 leading-relaxed">
+                                  {activeDisc.produitReference.descriptionCourte}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex sm:flex-col items-center sm:items-end gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const target = matchedProduct || products[0];
+                                if (target) setSpecModalProduct(target);
+                              }}
+                              className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors shadow-2xs active:scale-95 cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5 text-amber-400" />
+                              <span>Voir fiche complète</span>
+                            </button>
+                            {matchedProduct && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setAdminTab('produits');
+                                  openEditModal(matchedProduct);
+                                }}
+                                className="bg-white hover:bg-amber-100 text-slate-900 border border-amber-300 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+                              >
+                                <Edit className="w-3.5 h-3.5 text-amber-600" />
+                                <span>Modifier produit</span>
+                              </button>
+                            )}
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
-                          {activeDisc.produitReference.reference && (
-                            <span className="text-[11px] font-mono text-slate-600 bg-white px-2 py-1 rounded border border-amber-200 hidden sm:inline-block">
-                              Réf : {activeDisc.produitReference.reference}
-                            </span>
+                        {/* Gallery Thumbnails if transmitted */}
+                        {activeDisc.produitReference.galerie &&
+                          activeDisc.produitReference.galerie.length > 1 && (
+                            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                              <span className="text-[10px] font-bold text-slate-500 uppercase shrink-0">
+                                Vues ({activeDisc.produitReference.galerie.length}) :
+                              </span>
+                              {activeDisc.produitReference.galerie.map((imgUrl, idx) => (
+                                <img
+                                  key={idx}
+                                  src={imgUrl}
+                                  alt={`${activeDisc.produitReference?.nom} ${idx + 1}`}
+                                  className="w-10 h-10 rounded-lg object-cover border border-amber-200 bg-white shrink-0"
+                                />
+                              ))}
+                            </div>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const found = products.find((p) => p.id === activeDisc.produitReference?.id);
-                              if (found) {
-                                setSpecModalProduct(found);
-                              } else {
-                                const fallback = products.find((p) =>
-                                  p.nom.toLowerCase().includes(activeDisc.produitReference?.nom.toLowerCase() || '')
-                                ) || products[0];
-                                if (fallback) setSpecModalProduct(fallback);
-                              }
-                            }}
-                            className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors shadow-2xs active:scale-95"
-                            title="Consulter les détails techniques du matériel"
-                          >
-                            <Eye className="w-3.5 h-3.5 text-amber-400" />
-                            <span>Voir fiche produit</span>
-                          </button>
-                        </div>
+
+                        {/* Transmitted Technical Specs Grid */}
+                        {specItems.length > 0 && (
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-2 border-t border-amber-200/70">
+                            {specItems.slice(0, 6).map((item, i) => (
+                              <div
+                                key={i}
+                                className="bg-white/90 border border-amber-200/70 rounded-lg px-2 py-1 text-[10px]"
+                              >
+                                <span className="text-slate-400 block font-medium">{item.label}</span>
+                                <span className="font-bold text-slate-800 block truncate">{item.value}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -2825,7 +3120,7 @@ export const AdminView: React.FC = () => {
                             key={m.id}
                             className={`flex flex-col ${isAdmin ? 'items-end' : 'items-start'} space-y-1`}
                           >
-                            <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                            <div className="flex items-center gap-1.5 text-[11px] text-slate-500 flex-wrap">
                               {isAdmin ? (
                                 <>
                                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
@@ -2834,20 +3129,42 @@ export const AdminView: React.FC = () => {
                               ) : (
                                 <>
                                   <span className="font-semibold text-slate-700">{m.senderName}</span>
-                                  <span className="text-slate-400">({activeDisc.clientEmail})</span>
+                                  <span className="text-slate-400">({m.senderEmail})</span>
+                                  {m.senderPhone && (
+                                    <span className="text-emerald-700 font-mono text-[10px]">
+                                      · {m.senderPhone}
+                                    </span>
+                                  )}
+                                  {m.canalContact && (
+                                    <span className="text-[10px] font-bold uppercase px-1.5 py-0.2 rounded bg-slate-200 text-slate-700">
+                                      {m.canalContact === 'en_ligne' ? 'En ligne' : m.canalContact}
+                                    </span>
+                                  )}
                                 </>
                               )}
                               <span className="text-[10px] text-slate-400">· {m.date}</span>
                             </div>
 
                             <div
-                              className={`max-w-[85%] sm:max-w-[75%] p-3.5 rounded-2xl text-xs sm:text-[13px] leading-relaxed shadow-2xs ${
+                              className={`max-w-[85%] sm:max-w-[78%] p-3.5 rounded-2xl text-xs sm:text-[13px] leading-relaxed shadow-2xs space-y-2 ${
                                 isAdmin
                                   ? 'bg-emerald-950 text-emerald-50 rounded-tr-none'
                                   : 'bg-white text-slate-900 border border-slate-200 rounded-tl-none font-medium'
                               }`}
                             >
-                              {m.texte}
+                              {m.produitImage && !isAdmin && (
+                                <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
+                                  <img
+                                    src={m.produitImage}
+                                    alt="Produit joint"
+                                    className="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
+                                  />
+                                  <span className="text-[11px] font-bold text-slate-700">
+                                    Image du produit jointe à la demande
+                                  </span>
+                                </div>
+                              )}
+                              <div className="whitespace-pre-line">{m.texte}</div>
                             </div>
                           </div>
                         );

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Product } from '../../types';
 import { useApp } from '../../context/AppContext';
-import { ShoppingCart, FileText, Check, Plus, Eye, Scale, MessageCircle, Edit } from 'lucide-react';
+import { Eye, Scale, MessageCircle, Edit, Heart } from 'lucide-react';
+import { EmailLogoIcon, WhatsAppLogoIcon } from './BrandChannelIcons';
 
 interface ProductCardProps {
   product: Product;
@@ -9,15 +10,14 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const {
-    addToCart,
-    setActiveTab,
-    formatPrice,
     setSpecModalProduct,
     comparisonList,
     toggleCompare,
     openDiscussionModal,
     isAdminAuthenticated,
-    openAdminProductEditor
+    openAdminProductEditor,
+    isFavorite,
+    toggleFavorite
   } = useApp();
 
   const [imgError, setImgError] = useState(false);
@@ -36,14 +36,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   const activeImage = allImages[currentImgIndex] || product.imagePrincipale;
   const isCompared = comparisonList.some((p) => p.id === product.id);
-
-  const handleAction = () => {
-    if (product.estSurDevis) {
-      setActiveTab('devis');
-    } else {
-      addToCart(product, 1);
-    }
-  };
+  const liked = isFavorite(product.id);
 
   return (
     <div className="group bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col hover:border-slate-300 hover:shadow-md transition-all duration-200">
@@ -65,10 +58,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               }
               setImgError(true);
             }}
-            className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
+            className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300 cursor-pointer"
+            onClick={() => setSpecModalProduct(product)}
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-500">
+          <div
+            onClick={() => setSpecModalProduct(product)}
+            className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-500 cursor-pointer"
+          >
             <span className="text-3xl mb-1">⚡</span>
             <span className="text-xs font-medium text-slate-700 text-center">{product.nom}</span>
           </div>
@@ -127,6 +124,27 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               ›
             </button>
           </>
+        )}
+
+        {/* Favorite / Like Heart Button (Top-left, always accessible) */}
+        {!isAdminAuthenticated && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleFavorite(product);
+            }}
+            className={`absolute top-2.5 left-2.5 z-10 px-2 py-1.5 rounded-full backdrop-blur-sm shadow-sm transition-all flex items-center gap-1 text-[11px] font-bold cursor-pointer ${
+              liked
+                ? 'bg-rose-500 text-white hover:bg-rose-600'
+                : 'bg-white/90 text-slate-700 hover:bg-white hover:text-rose-600'
+            }`}
+            title={liked ? 'Retirer de mes favoris' : "J'aime · Ajouter aux favoris"}
+            aria-label={liked ? 'Retirer des favoris' : 'Aimer ce produit'}
+          >
+            <Heart className={`w-3.5 h-3.5 ${liked ? 'fill-white text-white' : ''}`} />
+            <span className="hidden xs:inline">{liked ? 'Aimé' : "J'aime"}</span>
+          </button>
         )}
 
         {/* Quick View Spec Button overlay */}
@@ -221,71 +239,63 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </div>
         </div>
 
-        {/* Pricing & Stock Status */}
-        <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-baseline justify-between gap-2">
+        {/* Availability & Direct Admin Inquiry Status (No client prices) */}
+        <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
           <div>
-            {product.estSurDevis ? (
-              <div>
-                {product.prixFCFA > 0 && (
-                  <span className="font-mono tabular-nums font-extrabold text-slate-900 text-sm block">
-                    Dès {formatPrice(product.prixFCFA)}
-                  </span>
-                )}
-                <span className="text-xs font-semibold text-amber-700 block">Sur devis technique</span>
-                <span className="text-[10px] text-slate-400 block">Étude personnalisée</span>
-              </div>
-            ) : (
-              <div>
-                <span className="font-mono tabular-nums font-extrabold text-slate-900 text-base sm:text-lg">
-                  {formatPrice(product.prixFCFA)}
-                </span>
-                <span className="text-[10px] text-slate-400 block">
-                  {product.stockDisponible > 0 ? `En stock (${product.stockDisponible})` : 'Sur commande'}
-                </span>
-              </div>
-            )}
+            <span className="text-xs font-bold text-emerald-700 block">
+              {product.stockDisponible > 0 ? `Disponible en stock (${product.stockDisponible})` : 'Disponible sur commande'}
+            </span>
+            <span className="text-[10px] text-slate-500 block">
+              Demande & tarif direct via l&apos;Admin
+            </span>
           </div>
 
-          <span className="text-[10px] text-slate-500 font-mono bg-slate-100 px-1.5 py-0.5 rounded">
+          <span className="text-[10px] text-slate-500 font-mono bg-slate-100 px-1.5 py-0.5 rounded shrink-0">
             {product.reference}
           </span>
         </div>
 
-        {/* Action Buttons: Responsive vertical layout ensuring zero overflow on desktop & mobile */}
+        {/* Action Buttons: Direct Contact (hidden in Admin mode) + Fiche Technique */}
         <div className="mt-2.5 flex flex-col gap-1.5 w-full min-w-0">
-          {/* Bouton Ajouter au panier / Devis */}
+          {!isAdminAuthenticated && (
+            <button
+              onClick={() => openDiscussionModal(product, 1)}
+              className="w-full py-2 px-2.5 text-xs font-bold rounded-lg bg-amber-400 hover:bg-amber-500 active:bg-amber-600 text-slate-950 flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95 text-center"
+              title="Contacter via WhatsApp, Email ou En ligne avec la fiche du produit"
+            >
+              <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Contacter</span>
+            </button>
+          )}
+
           <button
-            onClick={handleAction}
-            className={`w-full py-2 px-2.5 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95 text-center ${
-              product.estSurDevis
-                ? 'bg-slate-900 text-white hover:bg-slate-800'
-                : 'bg-amber-400 text-slate-950 hover:bg-amber-500'
-            }`}
-            title={product.estSurDevis ? 'Demander un devis' : 'Ajouter cet équipement au panier'}
+            type="button"
+            onClick={() => setSpecModalProduct(product)}
+            className="w-full py-1.5 px-2.5 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center justify-center gap-1.5 transition-all text-center"
+            title="Voir les caractéristiques techniques détaillées"
           >
-            {product.estSurDevis ? (
-              <>
-                <FileText className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">Demander un devis</span>
-              </>
-            ) : (
-              <>
-                <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">Ajouter au panier</span>
-              </>
-            )}
+            <Eye className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            <span className="truncate">Fiche technique complète</span>
           </button>
 
-          {/* Bouton Discuter (Direct Chat Client <-> Administration) */}
-          <button
-            onClick={() => openDiscussionModal(product)}
-            className="w-full py-1.5 px-2.5 text-xs font-bold rounded-lg border border-amber-500/60 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-950 flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95 group text-center"
-            title="Discuter en direct avec l'administration à propos de ce matériel"
-            aria-label="Discuter de ce produit avec l'administration"
-          >
-            <MessageCircle className="w-3.5 h-3.5 text-amber-600 group-hover:scale-110 transition-transform shrink-0" />
-            <span className="truncate">Discuter</span>
-          </button>
+          {!isAdminAuthenticated && (
+            <div className="flex items-center justify-center gap-3 pt-0.5 text-[10px] text-slate-500">
+              <span className="inline-flex items-center gap-1">
+                <WhatsAppLogoIcon className="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
+              </span>
+              <span>·</span>
+              <span className="inline-flex items-center gap-1">
+                <EmailLogoIcon className="w-3.5 h-3.5" />
+                <span>Email</span>
+              </span>
+              <span>·</span>
+              <span className="inline-flex items-center gap-1">
+                <MessageCircle className="w-3 h-3 text-amber-600" />
+                <span>En ligne</span>
+              </span>
+            </div>
+          )}
 
           {/* Bouton réservé à l'Admin connecté : Modification en 1 clic de ce produit */}
           {isAdminAuthenticated && (

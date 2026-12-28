@@ -1,23 +1,63 @@
 import express from 'express';
+import cookieParser from 'cookie-parser';
 import { createServer as createViteServer } from 'vite';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
+import {
+  OAuthProvider,
+  OAuthUserProfile,
+  SESSION_COOKIE_NAME,
+  STATE_COOKIE_NAME,
+  consumeOAuthState,
+  createOAuthState,
+  decodeAndVerifyOidcIdToken,
+  deleteSessionEntry,
+  getProviderCredentials,
+  getRedirectUri,
+  getSessionEntry,
+  isAllowedRequestOrigin,
+  renderOAuthCallbackHtml,
+  sanitizeHttpUrl,
+  saveSessionEntry
+} from './server/oauthHelpers.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DB_PERSIST_PATH = path.join('/tmp', 'diarra_energie_db.json');
+const distDir = path.join(__dirname, 'dist');
+const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(path.join(distDir, 'index.html'));
+const DB_PERSIST_PATH =
+  process.env.DB_PERSIST_PATH ||
+  (isProd
+    ? path.join(__dirname, 'data', 'diarra_energie_db.json')
+    : path.join('/tmp', 'diarra_energie_db.json'));
 
 async function startServer() {
   const app = express();
-  // Dev server must always bind to port 3000 in AI Studio environment
-  // (process.env.PORT is often set to 8080 which is reserved by nginx)
+  // CRITICAL: Nginx terminates TLS upstream and forwards X-Forwarded-Proto: https.
+  app.set('trust proxy', 1);
+  // Dev server in AI Studio must bind to port 3000; in production deployments use process.env.PORT if provided.
   const portArgIndex = process.argv.indexOf('--port');
   const cliPort = portArgIndex !== -1 && process.argv[portArgIndex + 1] ? parseInt(process.argv[portArgIndex + 1]) : null;
-  const PORT = cliPort || 3000;
+  const PORT = cliPort || (isProd && process.env.PORT ? Number(process.env.PORT) : 3000);
 
   app.use(express.json({ limit: '15mb' }));
+  app.use(cookieParser());
+
+  const BASE_COOKIE_OPTIONS = {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'none' as const,
+    path: '/'
+  };
+
+  const STATE_COOKIE_BASE = {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'none' as const,
+    path: '/auth/callback'
+  };
 
   // Initial Database Records
   const initialDatabaseData = {
@@ -27,6 +67,7 @@ async function startServer() {
       zones: ["Sénégal"],
       version: "2.1.0",
       derniereMiseAJour: new Date().toISOString(),
+      syncedFromClient: false,
       format: "PostgreSQL Compatible JSON / Relational DDL"
     },
     tables: {
@@ -164,6 +205,7 @@ async function startServer() {
         }
       ] as any[],
       clients: [] as any[],
+      discussions: [] as any[],
       paymentAlerts: [] as any[],
       paytechTransactions: [] as any[],
       deliveryZones: [
@@ -194,6 +236,7 @@ async function startServer() {
 
   const persistDbToDisk = () => {
     try {
+      fs.mkdirSync(path.dirname(DB_PERSIST_PATH), { recursive: true });
       fs.writeFileSync(DB_PERSIST_PATH, JSON.stringify(databaseData, null, 2), 'utf8');
     } catch (err) {
       console.warn('Database disk write warning:', err);
@@ -217,10 +260,359 @@ async function startServer() {
         orders: databaseData.tables.orders.length,
         quotes: databaseData.tables.quotes.length,
         clients: databaseData.tables.clients?.length || 0,
+        discussions: databaseData.tables.discussions?.length || 0,
         paymentAlerts: databaseData.tables.paymentAlerts?.length || 0,
         paytechTransactions: databaseData.tables.paytechTransactions?.length || 0
       }
     });
+  });
+
+  // 0a. OAuth 2.0 + OpenID Connect (OIDC) Routes (Google, Facebook, X/Twitter)
+  app.get('/api/auth/providers', (_req, res) => {
+    const callbackUrl = getRedirectUri('/auth/callback');
+    res.json({
+      protocol: 'OAuth 2.0 + OpenID Connect (OIDC) + PKCE',
+      callbackUrl,
+      providers: {
+        google: {
+          configured: getProviderCredentials('google').configured,
+          label: 'Google (OIDC)',
+          requiredSecrets: ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET']
+        },
+        facebook: {
+          configured: getProviderCredentials('facebook').configured,
+          label: 'Facebook (OAuth 2.0 + OIDC)',
+          requiredSecrets: ['FACEBOOK_CLIENT_ID', 'FACEBOOK_CLIENT_SECRET']
+        },
+        twitter: {
+          configured: getProviderCredentials('twitter').configured,
+          label: 'X / Twitter (OAuth 2.0 PKCE + OIDC)',
+          requiredSecrets: ['TWITTER_CLIENT_ID', 'TWITTER_CLIENT_SECRET']
+        }
+      }
+    });
+  });
+
+  app.get('/api/auth/url', (req, res) => {
+    const rawProvider = String(req.query['provider'] || 'google').toLowerCase();
+    const provider: OAuthProvider | null =
+      rawProvider === 'google' || rawProvider === 'facebook' || rawProvider === 'twitter'
+        ? rawProvider
+        : null;
+
+    if (!provider) {
+      return res.status(400).json({ error: 'Fournisseur OAuth non supporté.' });
+    }
+
+    const creds = getProviderCredentials(provider);
+    const redirectUri = getRedirectUri('/auth/callback');
+    if (!creds.configured) {
+      const envPrefix = provider === 'twitter' ? 'TWITTER' : provider.toUpperCase();
+      return res.status(400).json({
+        configured: false,
+        provider,
+        redirectUri,
+        requiredSecrets: [`${envPrefix}_CLIENT_ID`, `${envPrefix}_CLIENT_SECRET`],
+        error: `${envPrefix}_CLIENT_ID / ${envPrefix}_CLIENT_SECRET non configurés dans Settings > Secrets.`
+      });
+    }
+
+    const { state, nonce, oidcNonce, codeChallenge } = createOAuthState(provider);
+    res.cookie(STATE_COOKIE_NAME, nonce, {
+      ...STATE_COOKIE_BASE,
+      maxAge: 10 * 60 * 1000
+    });
+
+    let authorizeUrl = '';
+    if (provider === 'google') {
+      const params = new URLSearchParams({
+        client_id: creds.clientId,
+        redirect_uri: redirectUri,
+        response_type: 'code',
+        scope: 'openid email profile',
+        state,
+        nonce: oidcNonce,
+        code_challenge: codeChallenge,
+        code_challenge_method: 'S256',
+        access_type: 'online',
+        prompt: 'select_account'
+      });
+      authorizeUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+    } else if (provider === 'facebook') {
+      const params = new URLSearchParams({
+        client_id: creds.clientId,
+        redirect_uri: redirectUri,
+        response_type: 'code',
+        scope: 'openid email public_profile',
+        state,
+        nonce: oidcNonce,
+        code_challenge: codeChallenge,
+        code_challenge_method: 'S256'
+      });
+      authorizeUrl = `https://www.facebook.com/v20.0/dialog/oauth?${params.toString()}`;
+    } else {
+      const params = new URLSearchParams({
+        client_id: creds.clientId,
+        redirect_uri: redirectUri,
+        response_type: 'code',
+        scope: 'users.read tweet.read',
+        state,
+        code_challenge: codeChallenge,
+        code_challenge_method: 'S256'
+      });
+      authorizeUrl = `https://x.com/i/oauth2/authorize?${params.toString()}`;
+    }
+
+    return res.json({
+      configured: true,
+      provider,
+      protocol: 'OAuth 2.0 + OpenID Connect (OIDC) + PKCE',
+      url: authorizeUrl
+    });
+  });
+
+  app.get(['/auth/callback', '/auth/callback/'], async (req, res) => {
+    const error = typeof req.query['error'] === 'string' ? req.query['error'] : undefined;
+    const errorDesc =
+      typeof req.query['error_description'] === 'string'
+        ? req.query['error_description']
+        : undefined;
+    const code = typeof req.query['code'] === 'string' ? req.query['code'] : undefined;
+    const state = typeof req.query['state'] === 'string' ? req.query['state'] : undefined;
+    const stateNonce = req.cookies?.[STATE_COOKIE_NAME] as string | undefined;
+
+    res.clearCookie(STATE_COOKIE_NAME, STATE_COOKIE_BASE);
+
+    const pending = consumeOAuthState(state, stateNonce);
+    if (error || !code || !pending) {
+      res
+        .status(400)
+        .type('html')
+        .send(
+          renderOAuthCallbackHtml(
+            false,
+            pending?.provider,
+            errorDesc || error || 'Validation CSRF/State OAuth invalide ou expirée.'
+          )
+        );
+      return;
+    }
+
+    const { provider, codeVerifier, oidcNonce } = pending;
+    const creds = getProviderCredentials(provider);
+    const redirectUri = getRedirectUri('/auth/callback');
+
+    try {
+      let accessToken = '';
+      let idToken: string | undefined;
+      let userProfile: OAuthUserProfile;
+
+      if (provider === 'google') {
+        const tokenResp = await fetch('https://oauth2.googleapis.com/token', {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded'
+          },
+          body: new URLSearchParams({
+            grant_type: 'authorization_code',
+            client_id: creds.clientId,
+            client_secret: creds.clientSecret,
+            code,
+            redirect_uri: redirectUri,
+            code_verifier: codeVerifier
+          })
+        });
+        const tokenData = (await tokenResp.json()) as {
+          access_token?: string;
+          id_token?: string;
+          error?: string;
+          error_description?: string;
+        };
+        if (!tokenResp.ok || !tokenData.access_token) {
+          throw new Error(tokenData.error_description || tokenData.error || 'Échec échange token Google');
+        }
+        accessToken = tokenData.access_token;
+        idToken = tokenData.id_token;
+
+        const idClaims = decodeAndVerifyOidcIdToken(idToken, creds.clientId, oidcNonce);
+        if (idToken && !idClaims) {
+          throw new Error('Validation OIDC id_token Google échouée (nonce ou audience invalide).');
+        }
+
+        const userResp = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+          headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        const userJson = (await userResp.json()) as Record<string, any>;
+        if (!userResp.ok || !userJson['sub']) {
+          throw new Error('Impossible de lire le profil OpenID Connect Google.');
+        }
+
+        const fullName = String(userJson['name'] || idClaims?.['name'] || 'Client Google');
+        const nameParts = fullName.split(' ');
+        userProfile = {
+          provider: 'google',
+          oidcSub: String(userJson['sub']),
+          oidcIssuer: String(idClaims?.['iss'] || 'https://accounts.google.com'),
+          email: userJson['email'] ? String(userJson['email']).toLowerCase() : undefined,
+          emailVerified: Boolean(userJson['email_verified']),
+          name: fullName,
+          firstName: String(userJson['given_name'] || nameParts[0] || 'Client'),
+          lastName: String(userJson['family_name'] || nameParts.slice(1).join(' ') || 'Google'),
+          avatarUrl: sanitizeHttpUrl(userJson['picture']),
+          protocol: 'OAuth 2.0 + OpenID Connect (OIDC)'
+        };
+      } else if (provider === 'facebook') {
+        const tokenParams = new URLSearchParams({
+          client_id: creds.clientId,
+          client_secret: creds.clientSecret,
+          redirect_uri: redirectUri,
+          code,
+          code_verifier: codeVerifier
+        });
+        const tokenResp = await fetch(
+          `https://graph.facebook.com/v20.0/oauth/access_token?${tokenParams.toString()}`,
+          { headers: { Accept: 'application/json' } }
+        );
+        const tokenData = (await tokenResp.json()) as {
+          access_token?: string;
+          id_token?: string;
+          error?: { message?: string };
+        };
+        if (!tokenResp.ok || !tokenData.access_token) {
+          throw new Error(tokenData.error?.message || 'Échec échange token Facebook');
+        }
+        accessToken = tokenData.access_token;
+        idToken = tokenData.id_token;
+
+        const idClaims = decodeAndVerifyOidcIdToken(idToken, creds.clientId, oidcNonce);
+        if (idToken && !idClaims) {
+          throw new Error('Validation OIDC id_token Facebook échouée.');
+        }
+
+        const userResp = await fetch(
+          'https://graph.facebook.com/me?fields=id,name,first_name,last_name,email,picture.type(large)',
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        const userJson = (await userResp.json()) as Record<string, any>;
+        if (!userResp.ok || !userJson['id']) {
+          throw new Error('Impossible de lire le profil Facebook.');
+        }
+
+        const fullName = String(userJson['name'] || 'Client Facebook');
+        const nameParts = fullName.split(' ');
+        userProfile = {
+          provider: 'facebook',
+          oidcSub: String(idClaims?.['sub'] || userJson['id']),
+          oidcIssuer: 'https://www.facebook.com',
+          email: userJson['email'] ? String(userJson['email']).toLowerCase() : undefined,
+          emailVerified: Boolean(userJson['email']),
+          name: fullName,
+          firstName: String(userJson['first_name'] || nameParts[0] || 'Client'),
+          lastName: String(userJson['last_name'] || nameParts.slice(1).join(' ') || 'Facebook'),
+          avatarUrl: sanitizeHttpUrl(userJson['picture']?.['data']?.['url']),
+          protocol: 'OAuth 2.0 + OpenID Connect (OIDC)'
+        };
+      } else {
+        // X / Twitter OAuth 2.0 Authorization Code with PKCE
+        const headers: Record<string, string> = {
+          Accept: 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded'
+        };
+        const bodyParams: Record<string, string> = {
+          grant_type: 'authorization_code',
+          code,
+          redirect_uri: redirectUri,
+          code_verifier: codeVerifier
+        };
+        if (creds.clientSecret) {
+          const basicAuth = Buffer.from(`${creds.clientId}:${creds.clientSecret}`).toString('base64');
+          headers['Authorization'] = `Basic ${basicAuth}`;
+        } else {
+          bodyParams['client_id'] = creds.clientId;
+        }
+
+        const tokenResp = await fetch('https://api.x.com/2/oauth2/token', {
+          method: 'POST',
+          headers,
+          body: new URLSearchParams(bodyParams)
+        });
+        const tokenData = (await tokenResp.json()) as {
+          access_token?: string;
+          error?: string;
+          error_description?: string;
+        };
+        if (!tokenResp.ok || !tokenData.access_token) {
+          throw new Error(tokenData.error_description || tokenData.error || 'Échec échange token X/Twitter');
+        }
+        accessToken = tokenData.access_token;
+
+        const userResp = await fetch(
+          'https://api.x.com/2/users/me?user.fields=profile_image_url,name,username',
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        const userJson = (await userResp.json()) as { data?: Record<string, any> };
+        const xUser = userJson?.data;
+        if (!userResp.ok || !xUser?.['id']) {
+          throw new Error('Impossible de lire le profil X (Twitter).');
+        }
+
+        const fullName = String(xUser['name'] || xUser['username'] || 'Client X');
+        const nameParts = fullName.split(' ');
+        const username = xUser['username'] ? String(xUser['username']) : String(xUser['id']);
+        userProfile = {
+          provider: 'twitter',
+          oidcSub: String(xUser['id']),
+          oidcIssuer: 'https://api.x.com',
+          email: `${username.toLowerCase()}@x-oauth.diarraenergie.local`,
+          emailVerified: false,
+          name: fullName,
+          firstName: nameParts[0] || username,
+          lastName: nameParts.slice(1).join(' ') || 'X',
+          username,
+          avatarUrl: sanitizeHttpUrl(xUser['profile_image_url']),
+          protocol: 'OAuth 2.0 PKCE + OpenID Identity'
+        };
+      }
+
+      const sessionId = crypto.randomBytes(32).toString('hex');
+      saveSessionEntry(sessionId, accessToken, userProfile, idToken);
+      res.cookie(SESSION_COOKIE_NAME, sessionId, {
+        ...BASE_COOKIE_OPTIONS,
+        maxAge: 7 * 24 * 60 * 60 * 1000
+      });
+      res.type('html').send(renderOAuthCallbackHtml(true, provider));
+    } catch (err: any) {
+      console.error('OAuth callback error:', err);
+      res
+        .status(500)
+        .type('html')
+        .send(renderOAuthCallbackHtml(false, provider, err?.message || 'Échec échange OAuth'));
+    }
+  });
+
+  app.get('/api/auth/status', (req, res) => {
+    const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
+    const entry = getSessionEntry(sid);
+    if (!entry) {
+      return res.json({ connected: false });
+    }
+    return res.json({
+      connected: true,
+      provider: entry.user.provider,
+      protocol: entry.user.protocol,
+      user: entry.user
+    });
+  });
+
+  app.post('/api/auth/logout', (req, res) => {
+    if (!isAllowedRequestOrigin(req.headers.origin)) {
+      return res.status(403).json({ error: 'Forbidden origin' });
+    }
+    const sid = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
+    deleteSessionEntry(sid);
+    res.clearCookie(SESSION_COOKIE_NAME, BASE_COOKIE_OPTIONS);
+    return res.json({ ok: true });
   });
 
   // 0b. PayTech Payment Gateway API Integration (https://paytech.sn)
@@ -454,11 +846,42 @@ async function startServer() {
   app.post('/api/database/sync', (req, res) => {
     try {
       const body = req.body || {};
-      if (Array.isArray(body.products)) databaseData.tables.products = body.products;
-      if (Array.isArray(body.orders)) databaseData.tables.orders = body.orders;
-      if (Array.isArray(body.quotes)) databaseData.tables.quotes = body.quotes;
-      if (Array.isArray(body.clients)) databaseData.tables.clients = body.clients;
-      if (Array.isArray(body.paymentAlerts)) databaseData.tables.paymentAlerts = body.paymentAlerts;
+      const isAdminSync = body.isAdminSync === true;
+      const hasValidProductSeed = Array.isArray(body.products) && body.products.length > 0;
+      const shouldFullSeed = isAdminSync || (!databaseData.metadata.syncedFromClient && hasValidProductSeed);
+
+      if (shouldFullSeed) {
+        if (hasValidProductSeed) {
+          databaseData.tables.products = body.products;
+        }
+        if (Array.isArray(body.orders)) databaseData.tables.orders = body.orders;
+        if (Array.isArray(body.quotes)) databaseData.tables.quotes = body.quotes;
+        if (Array.isArray(body.clients)) databaseData.tables.clients = body.clients;
+        if (Array.isArray(body.discussions)) databaseData.tables.discussions = body.discussions;
+        if (Array.isArray(body.paymentAlerts)) databaseData.tables.paymentAlerts = body.paymentAlerts;
+        databaseData.metadata.syncedFromClient = true;
+      } else {
+        // Visitor/client updates: merge quotes & discussions by id without overwriting admin products
+        if (Array.isArray(body.quotes)) {
+          const quoteMap = new Map((databaseData.tables.quotes || []).map((q: any) => [q.id, q]));
+          for (const q of body.quotes) {
+            if (q?.id && !quoteMap.has(q.id)) quoteMap.set(q.id, q);
+          }
+          databaseData.tables.quotes = Array.from(quoteMap.values());
+        }
+        if (Array.isArray(body.discussions)) {
+          const discMap = new Map((databaseData.tables.discussions || []).map((d: any) => [d.id, d]));
+          for (const d of body.discussions) {
+            if (!d?.id) continue;
+            const prev = discMap.get(d.id);
+            if (!prev || (Array.isArray(d.messages) && d.messages.length >= (prev.messages?.length || 0))) {
+              discMap.set(d.id, d);
+            }
+          }
+          databaseData.tables.discussions = Array.from(discMap.values());
+        }
+      }
+
       databaseData.metadata.derniereMiseAJour = new Date().toISOString();
       persistDbToDisk();
       res.json({ ok: true, updatedAt: databaseData.metadata.derniereMiseAJour });
@@ -555,10 +978,12 @@ ON CONFLICT (id) DO NOTHING;
     res.send(sqlSchema);
   });
 
-  // Serve built dist/ in production, otherwise mount Vite middleware for development
-  const distDir = path.join(__dirname, 'dist');
-  const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(path.join(distDir, 'index.html'));
+  // Return explicit JSON 404 for unknown API endpoints
+  app.use('/api/*', (_req, res) => {
+    res.status(404).json({ ok: false, error: 'API endpoint not found' });
+  });
 
+  // Serve built dist/ in production, otherwise mount Vite middleware for development
   if (isProd) {
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {

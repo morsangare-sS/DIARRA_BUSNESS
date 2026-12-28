@@ -20,7 +20,15 @@ import {
 } from 'lucide-react';
 
 export const HomeView: React.FC = () => {
-  const { setActiveTab, products, projects, selectedCountry, openSunLuminModal, openDiscussionModal } = useApp();
+  const {
+    setActiveTab,
+    products,
+    projects,
+    selectedCountry,
+    openSunLuminModal,
+    openDiscussionModal,
+    isAdminAuthenticated
+  } = useApp();
 
   const featuredProducts = products.filter((p) => p.estPhare).slice(0, 4);
 
@@ -117,17 +125,19 @@ export const HomeView: React.FC = () => {
                 className="px-6 py-3.5 bg-amber-400 hover:bg-amber-500 active:bg-amber-600 text-slate-950 font-bold text-sm rounded-xl flex items-center gap-2 transition-all shadow-lg hover:shadow-amber-500/20 active:scale-95"
               >
                 <ShoppingCart className="w-4 h-4" />
-                <span>Ajouter au panier</span>
+                <span>Découvrir nos produits</span>
               </button>
 
-              <button
-                onClick={() => openDiscussionModal()}
-                className="px-6 py-3.5 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-950 font-bold text-sm rounded-xl border border-amber-400/80 flex items-center gap-2 transition-all shadow-md active:scale-95"
-                title="Discuter directement avec l'administration de DIARRA ENERGIE"
-              >
-                <MessageCircle className="w-4 h-4 text-amber-600" />
-                <span>Discuter</span>
-              </button>
+              {!isAdminAuthenticated && (
+                <button
+                  onClick={() => openDiscussionModal()}
+                  className="px-6 py-3.5 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-950 font-bold text-sm rounded-xl border border-amber-400/80 flex items-center gap-2 transition-all shadow-md active:scale-95"
+                  title="Contacter par WhatsApp, Email ou En ligne"
+                >
+                  <MessageCircle className="w-4 h-4 text-amber-600" />
+                  <span>Contacter</span>
+                </button>
+              )}
 
               <button
                 onClick={() => setActiveTab('devis')}
@@ -139,10 +149,10 @@ export const HomeView: React.FC = () => {
             </div>
 
             {/* Quick Trust Checklist */}
-            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800/80 text-xs text-slate-300">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-slate-800/80 text-xs text-slate-300">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>Stocks immédiats Dakar, Cotonou, Lomé</span>
+                <span>Stocks immédiats Dakar &amp; Sénégal</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
@@ -150,7 +160,7 @@ export const HomeView: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>Paiements Wave, Orange Money & CB</span>
+                <span>Contact Direct Admin : WhatsApp, Email &amp; En ligne</span>
               </div>
             </div>
           </div>

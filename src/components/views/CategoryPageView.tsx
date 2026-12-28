@@ -297,7 +297,7 @@ const CATEGORY_CONFIGS: Record<ProductCategory, CategoryConfig> = {
 };
 
 export const CategoryPageView: React.FC<{ categoryKey: ProductCategory }> = ({ categoryKey }) => {
-  const { products, setActiveTab, showToast, formatPrice } = useApp();
+  const { products, setActiveTab, showToast } = useApp();
   const config = CATEGORY_CONFIGS[categoryKey];
   const Icon = config.icon;
 
@@ -1132,14 +1132,14 @@ export const CategoryPageView: React.FC<{ categoryKey: ProductCategory }> = ({ c
             </div>
 
             <div className="bg-slate-800/60 p-4 rounded-xl border border-slate-700/60 space-y-2">
-              <span className="text-amber-400 font-bold block text-sm">💰 Prix &amp; Marchés Publics</span>
+              <span className="text-amber-400 font-bold block text-sm">📞 Commande Directe &amp; Marchés Publics</span>
               <p className="text-slate-300 text-[11px] leading-relaxed">
-                Tarifs unitaires FCFA transparents, remises quantitatives de -8% à -15% pour communes et ministères, devis d’ingénierie sous 48h.
+                Contactez directement notre direction via WhatsApp, Email ou En ligne pour vos commandes et devis d’ingénierie sous 48h.
               </p>
             </div>
           </div>
 
-          {/* 4 Familles phares Éclairage Public Électrique & LED avec images & prix */}
+          {/* 4 Familles phares Éclairage Public Électrique & LED avec images */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
             <div
               onClick={() => selectSubcatAndScroll('Les lampadaires électriques')}
@@ -1154,7 +1154,7 @@ export const CategoryPageView: React.FC<{ categoryKey: ProductCategory }> = ({ c
                     loading="lazy"
                   />
                   <span className="absolute top-2 left-2 bg-slate-900/85 text-amber-400 font-bold text-[10px] px-2 py-0.5 rounded">
-                    Dès {formatPrice(89000)}
+                    100W ~ 200W LED
                   </span>
                 </div>
                 <div>
@@ -1185,7 +1185,7 @@ export const CategoryPageView: React.FC<{ categoryKey: ProductCategory }> = ({ c
                     loading="lazy"
                   />
                   <span className="absolute top-2 left-2 bg-slate-900/85 text-amber-400 font-bold text-[10px] px-2 py-0.5 rounded">
-                    Dès {formatPrice(195000)}
+                    IP66 · 200W ~ 600W
                   </span>
                 </div>
                 <div>
@@ -1216,7 +1216,7 @@ export const CategoryPageView: React.FC<{ categoryKey: ProductCategory }> = ({ c
                     loading="lazy"
                   />
                   <span className="absolute top-2 left-2 bg-slate-900/85 text-amber-400 font-bold text-[10px] px-2 py-0.5 rounded">
-                    Dès {formatPrice(35000)}
+                    Coffrets &amp; Horloges
                   </span>
                 </div>
                 <div>
@@ -1247,7 +1247,7 @@ export const CategoryPageView: React.FC<{ categoryKey: ProductCategory }> = ({ c
                     loading="lazy"
                   />
                   <span className="absolute top-2 left-2 bg-slate-900/85 text-amber-400 font-bold text-[10px] px-2 py-0.5 rounded">
-                    Dès {formatPrice(38000)}
+                    Câbles &amp; Crosses
                   </span>
                 </div>
                 <div>
@@ -1815,9 +1815,6 @@ export const CategoryPageView: React.FC<{ categoryKey: ProductCategory }> = ({ c
                     <h4 className="font-bold text-sm text-slate-900 group-hover:text-amber-600 transition-colors">
                       Panneaux Photovoltaïques
                     </h4>
-                    <p className="text-xs font-extrabold text-emerald-700 font-mono mt-1">
-                      Dès {formatPrice(65000)}
-                    </p>
                     <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                       Modules monocristallins et bi-faciaux Half-Cell Tier-1. Rendement élevé adapté aux climats sahéliens chauds.
                     </p>
@@ -1850,9 +1847,6 @@ export const CategoryPageView: React.FC<{ categoryKey: ProductCategory }> = ({ c
                     <h4 className="font-bold text-sm text-slate-900 group-hover:text-amber-600 transition-colors">
                       Batteries Lithium LiFePO4
                     </h4>
-                    <p className="text-xs font-extrabold text-emerald-700 font-mono mt-1">
-                      Dès {formatPrice(950000)}
-                    </p>
                     <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                       Armoires murales et racks 51.2V avec BMS intelligent. 6000 cycles à 80% DOD pour une longévité supérieure à 15 ans.
                     </p>
@@ -1885,9 +1879,6 @@ export const CategoryPageView: React.FC<{ categoryKey: ProductCategory }> = ({ c
                     <h4 className="font-bold text-sm text-slate-900 group-hover:text-amber-600 transition-colors">
                       Onduleurs Hybrides Pur Sinus
                     </h4>
-                    <p className="text-xs font-extrabold text-emerald-700 font-mono mt-1">
-                      Dès {formatPrice(490000)}
-                    </p>
                     <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                       Onduleurs hybrides avec double régulateur MPPT, basculement réseau instantané (&lt;10ms) et supervision WiFi / mobile.
                     </p>
@@ -1920,9 +1911,6 @@ export const CategoryPageView: React.FC<{ categoryKey: ProductCategory }> = ({ c
                     <h4 className="font-bold text-sm text-slate-900 group-hover:text-amber-600 transition-colors">
                       Accessoires, Câblage &amp; Coffrets
                     </h4>
-                    <p className="text-xs font-extrabold text-emerald-700 font-mono mt-1">
-                      Dès {formatPrice(95000)}
-                    </p>
                     <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                       Coffrets parafoudres DC/AC, câbles solaires 6mm² cuivre étamé résistant aux UV, et connecteurs MC4 certifiés.
                     </p>

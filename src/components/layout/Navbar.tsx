@@ -26,8 +26,10 @@ import {
   ChevronRight,
   ExternalLink,
   Lightbulb,
-  Cpu
+  Cpu,
+  Heart
 } from 'lucide-react';
+import { WhatsAppLogoIcon } from '../common/BrandChannelIcons';
 
 export const Navbar: React.FC = () => {
   const {
@@ -45,7 +47,8 @@ export const Navbar: React.FC = () => {
     logoutClient,
     openAuthModal,
     openSunLuminModal,
-    clientDiscussions
+    clientDiscussions,
+    favoriteProducts
   } = useApp();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -130,23 +133,25 @@ export const Navbar: React.FC = () => {
 
           {/* Right controls: FCFA, Traduction Toutes Langues, Compte Client, Compte Admin */}
           <div className="flex items-center gap-1 sm:gap-2 text-xs shrink-0 max-w-full">
-            {/* Currency Selector (FCFA / EUR / USD / CNY) */}
-            <div
-              className="flex items-center bg-slate-800/90 px-1 sm:px-2 py-0.5 sm:py-1 rounded border border-slate-700 shrink-0"
-              title="Mode Devise : FCFA, EUR (€), USD ($), CNY (¥ Yuan Chinois)"
-            >
-              <select
-                aria-label="Sélectionner la devise"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as Currency)}
-                className="bg-transparent text-amber-400 font-bold focus:outline-none cursor-pointer text-[10px] sm:text-xs"
+            {/* Currency Selector (Admin only — client side displays no prices) */}
+            {isAdminAuthenticated && (
+              <div
+                className="flex items-center bg-slate-800/90 px-1 sm:px-2 py-0.5 sm:py-1 rounded border border-slate-700 shrink-0"
+                title="Mode Devise Admin : FCFA, EUR (€), USD ($), CNY (¥ Yuan Chinois)"
               >
-                <option value="XOF" className="bg-slate-900 text-white">FCFA</option>
-                <option value="EUR" className="bg-slate-900 text-white">EUR (€)</option>
-                <option value="USD" className="bg-slate-900 text-white">USD ($)</option>
-                <option value="CNY" className="bg-slate-900 text-white">CNY (¥)</option>
-              </select>
-            </div>
+                <select
+                  aria-label="Sélectionner la devise"
+                  value={currency}
+                  onChange={(e) => setCurrency(e.target.value as Currency)}
+                  className="bg-transparent text-amber-400 font-bold focus:outline-none cursor-pointer text-[10px] sm:text-xs"
+                >
+                  <option value="XOF" className="bg-slate-900 text-white">FCFA</option>
+                  <option value="EUR" className="bg-slate-900 text-white">EUR (€)</option>
+                  <option value="USD" className="bg-slate-900 text-white">USD ($)</option>
+                  <option value="CNY" className="bg-slate-900 text-white">CNY (¥)</option>
+                </select>
+              </div>
+            )}
 
             {/* World Language Translator (Français, Chinois, Langues Africaines & Internationales) */}
             <div
@@ -203,7 +208,7 @@ export const Navbar: React.FC = () => {
               </select>
             </div>
 
-            {/* Client Account: Visible on all mobile & desktop screens */}
+            {/* Admin indicator or quick Favorites shortcut (no client login button) */}
             <div className="flex items-center shrink-0">
               {isAdminAuthenticated ? (
                 <div className="flex items-center gap-1 bg-emerald-950/90 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded border border-emerald-500/40 text-[10px] sm:text-xs text-emerald-300 font-semibold">
@@ -211,45 +216,17 @@ export const Navbar: React.FC = () => {
                   <span className="hidden xs:inline">Admin Connecté</span>
                   <span className="xs:hidden">Admin</span>
                 </div>
-              ) : currentClient ? (
-                <div className="flex items-center gap-0.5 bg-slate-800/90 hover:bg-slate-800 px-1 sm:px-2 py-0.5 sm:py-1 rounded border border-amber-500/40 text-[10px] sm:text-xs">
-                  <button
-                    onClick={() => setActiveTab('compte')}
-                    className="flex items-center gap-1 text-amber-300 hover:text-amber-200 transition-colors font-medium text-left truncate max-w-[55px] xs:max-w-[85px] sm:max-w-[140px]"
-                    title={`Espace Client : ${currentClient.nomComplet} (${currentClient.ville})`}
-                  >
-                    <User className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400 shrink-0" />
-                    <span className="font-semibold truncate">
-                      {currentClient.prenom}
-                    </span>
-                    {unreadAdminCount > 0 && (
-                      <span
-                        className="px-1 py-0.2 bg-emerald-500 text-white font-extrabold text-[8px] sm:text-[9px] rounded-full animate-pulse shrink-0 ml-0.5"
-                        title={`${unreadAdminCount} réponse(s) de l'administration`}
-                      >
-                        {unreadAdminCount}
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    onClick={logoutClient}
-                    className="p-0.5 text-slate-400 hover:text-rose-400 transition-colors ml-0.5"
-                    title="Déconnexion de votre compte client"
-                  >
-                    <LogOut className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                  </button>
-                </div>
-              ) : (
+              ) : favoriteProducts.length > 0 ? (
                 <button
-                  onClick={() => openAuthModal('login')}
-                  className="flex items-center gap-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded border border-amber-500/30 text-[10px] sm:text-xs font-semibold transition-colors"
-                  title="Se connecter ou créer un compte client"
+                  type="button"
+                  onClick={() => setActiveTab('compte')}
+                  className="flex items-center gap-1 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded border border-rose-500/30 text-[10px] sm:text-xs font-semibold transition-colors cursor-pointer"
+                  title={`${favoriteProducts.length} produit(s) aimé(s)`}
                 >
-                  <User className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                  <span>Se connecter</span>
+                  <Heart className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-rose-400 text-rose-400 shrink-0" />
+                  <span>Favoris ({favoriteProducts.length})</span>
                 </button>
-              )}
+              ) : null}
             </div>
 
             {/* Admin toggle: Visible ONLY if admin is already authenticated so dev/admin can manage */}
@@ -396,7 +373,7 @@ export const Navbar: React.FC = () => {
                           <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
                           <div className="min-w-0">
                             <span className="block truncate">Éclairage Public Électrique & LED</span>
-                            <span className="block text-[10px] text-slate-500 font-normal truncate">Candélabres, luminaires, mâts & tarifs</span>
+                            <span className="block text-[10px] text-slate-500 font-normal truncate">Candélabres, luminaires, mâts &amp; fiches</span>
                           </div>
                         </div>
                         <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -412,7 +389,7 @@ export const Navbar: React.FC = () => {
                           <Cpu className="w-4 h-4 text-emerald-600 shrink-0" />
                           <div className="min-w-0">
                             <span className="block truncate">Panneaux, Batteries, Onduleurs & Accessoires</span>
-                            <span className="block text-[10px] text-slate-500 font-normal truncate">Modules PV, LiFePO4, MPPT & prix FCFA</span>
+                            <span className="block text-[10px] text-slate-500 font-normal truncate">Modules PV, LiFePO4, MPPT &amp; accessoires</span>
                           </div>
                         </div>
                         <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -464,10 +441,10 @@ export const Navbar: React.FC = () => {
                         }}
                         className="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-800 font-medium flex items-center justify-between transition-colors cursor-pointer"
                       >
-                        <span>{isAdminAuthenticated ? "Espace Admin (Gestion Commandes)" : "Mon Compte & Suivi Commandes"}</span>
-                        {!isAdminAuthenticated && unreadAdminCount > 0 && (
-                          <span className="px-1.5 py-0.5 bg-emerald-500 text-white font-extrabold text-[10px] rounded-full">
-                            {unreadAdminCount}
+                        <span>{isAdminAuthenticated ? "Espace Admin (Gestion)" : "Mes Favoris & Produits Aimés"}</span>
+                        {!isAdminAuthenticated && favoriteProducts.length > 0 && (
+                          <span className="px-1.5 py-0.5 bg-rose-500 text-white font-extrabold text-[10px] rounded-full">
+                            {favoriteProducts.length}
                           </span>
                         )}
                       </button>
@@ -492,7 +469,7 @@ export const Navbar: React.FC = () => {
               </div>
             </nav>
 
-            {/* Zone 3: Cart & Demander un Devis (Right aligned across all devices) */}
+            {/* Zone 3: Demander un Devis / Contacter l'Admin (No cart or payment on client side) */}
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               {/* Compare Tray Icon */}
               {comparisonList.length > 0 && (
@@ -506,21 +483,6 @@ export const Navbar: React.FC = () => {
                   <span className="font-bold">({comparisonList.length})</span>
                 </button>
               )}
-
-              {/* Shopping Cart (Chariot) Button with Counter */}
-              <button
-                onClick={() => setActiveTab('panier')}
-                className="relative p-2 sm:p-2.5 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-                aria-label="Voir le panier (Chariot)"
-                title="Mon Panier"
-              >
-                <ShoppingCart className="w-5 h-5 sm:w-5 sm:h-5 text-slate-800" />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-amber-500 text-slate-950 font-black text-[11px] w-5 h-5 rounded-full flex items-center justify-center shadow-xs">
-                    {cartCount}
-                  </span>
-                )}
-              </button>
 
               {/* Primary Action Button: Demander un Devis */}
               <button
@@ -789,12 +751,12 @@ export const Navbar: React.FC = () => {
               </div>
             </div>
 
-            {/* Modes Langue & Monnaie (Accès rapide mobile) */}
+            {/* Mode Langue (Accès rapide mobile) + Monnaie si Admin */}
             <div className="pt-2 border-t border-slate-200 space-y-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                Modes Langue &amp; Monnaie
+                {isAdminAuthenticated ? 'Modes Langue & Monnaie (Admin)' : 'Mode Langue'}
               </span>
-              <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className={`grid ${isAdminAuthenticated ? 'grid-cols-2' : 'grid-cols-1'} gap-2 text-xs`}>
                 <select
                   aria-label="Choisir la langue"
                   value={selectedLang}
@@ -811,17 +773,19 @@ export const Navbar: React.FC = () => {
                   <option value="ar">🇸🇦 العربية</option>
                   <option value="wo">🇸🇳 Wolof</option>
                 </select>
-                <select
-                  aria-label="Choisir la monnaie"
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value as Currency)}
-                  className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 font-bold text-xs"
-                >
-                  <option value="XOF">FCFA (XOF)</option>
-                  <option value="EUR">EUR (€)</option>
-                  <option value="USD">USD ($)</option>
-                  <option value="CNY">CNY (¥ Yuan)</option>
-                </select>
+                {isAdminAuthenticated && (
+                  <select
+                    aria-label="Choisir la monnaie"
+                    value={currency}
+                    onChange={(e) => setCurrency(e.target.value as Currency)}
+                    className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 font-bold text-xs"
+                  >
+                    <option value="XOF">FCFA (XOF)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="CNY">CNY (¥ Yuan)</option>
+                  </select>
+                )}
               </div>
             </div>
 
@@ -842,7 +806,7 @@ export const Navbar: React.FC = () => {
                   rel="noopener noreferrer"
                   className="p-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold rounded-xl border border-emerald-200 flex items-center justify-center gap-1.5"
                 >
-                  <PhoneCall className="w-3.5 h-3.5 text-emerald-600" />
+                  <WhatsAppLogoIcon className="w-4 h-4 rounded-sm" />
                   <span>WhatsApp</span>
                 </a>
 

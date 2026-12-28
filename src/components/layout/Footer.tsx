@@ -1,7 +1,8 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { COMPANY_CONTACTS } from '../../data/mockData';
-import { Mail, Phone, MapPin, Shield, Zap, CheckCircle2, Lock, ShieldCheck } from 'lucide-react';
+import { Phone, MapPin, Shield, Zap, CheckCircle2, Lock, ShieldCheck } from 'lucide-react';
+import { EmailLogoIcon, WhatsAppLogoIcon } from '../common/BrandChannelIcons';
 
 export const Footer: React.FC = () => {
   const { activeTab, setActiveTab } = useApp();
@@ -31,8 +32,8 @@ export const Footer: React.FC = () => {
             <div className="flex items-start gap-3">
               <CheckCircle2 className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-white text-xs uppercase tracking-wider">Paiements PayTech Sécurisés</p>
-                <p className="text-xs text-slate-400 mt-1">Passerelle PayTech API : Wave, Orange Money, Free Money & Carte Bancaire.</p>
+                <p className="font-semibold text-white text-xs uppercase tracking-wider">Commande Directe Admin</p>
+                <p className="text-xs text-slate-400 mt-1">Contact direct sans paiement en ligne via WhatsApp, Email ou Messagerie.</p>
               </div>
             </div>
 
@@ -70,85 +71,43 @@ export const Footer: React.FC = () => {
                 <span>+221 77 114 95 39 (Dakar, Sénégal)</span>
               </div>
               <div className="flex items-center gap-2 text-slate-300">
-                <Mail className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <EmailLogoIcon className="w-4 h-4" />
                 <span>contact@diarraenergie.com</span>
               </div>
             </div>
 
-            {/* Mobile Money & PayTech Payment Badges */}
+            {/* Direct Admin Contact Channels */}
             <div className="pt-3">
               <p className="text-[11px] text-slate-400 uppercase tracking-wider font-semibold mb-2.5 flex items-center gap-1.5">
-                <span>Paiements sécurisés via PayTech API</span>
-                <span className="text-[9px] bg-emerald-950 text-emerald-400 px-1.5 py-0.2 rounded border border-emerald-800/80">100% Sécurisé</span>
+                <span>Contact Direct Administration</span>
+                <span className="text-[9px] bg-emerald-950 text-emerald-400 px-1.5 py-0.2 rounded border border-emerald-800/80">Réponse Rapide</span>
               </p>
-              
+
               <div className="flex flex-wrap items-center gap-2">
-                {/* PayTech API Badge */}
-                <div className="flex items-center gap-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 px-2.5 py-1 rounded-lg transition-colors cursor-default" title="Passerelle Officielle PayTech Sénégal">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="text-xs font-extrabold text-emerald-300 tracking-tight">PayTech</span>
-                </div>
-                {/* Wave Logo */}
-                <div className="flex items-center gap-1.5 bg-[#1dc3eb]/15 hover:bg-[#1dc3eb]/25 border border-[#1dc3eb]/40 px-2 py-1 rounded-lg transition-colors group cursor-default" title="Paiement instantané Wave Sénégal & UEMOA sans frais">
-                  <img
-                    src="/assets/aistudio/image_0375626b.png"
-                    alt="Wave"
-                    className="w-4 h-4 rounded-xs object-cover shrink-0 shadow-2xs"
-                  />
-                  <span className="text-xs font-bold text-[#38d8ff] tracking-tight">Wave</span>
-                </div>
-
-                {/* Orange Money Logo */}
-                <div className="flex items-center gap-1.5 bg-[#ff6600]/15 hover:bg-[#ff6600]/25 border border-[#ff6600]/40 px-2 py-1 rounded-lg transition-colors group cursor-default" title="Orange Money Sénégal, Bénin, Côte d'Ivoire, Mali">
-                  <img
-                    src="/assets/aistudio/image_f207f722.png"
-                    alt="Orange Money"
-                    className="w-4 h-4 rounded-xs object-contain bg-white p-0.5 shrink-0 shadow-2xs"
-                  />
-                  <span className="text-xs font-bold text-[#ff8533] tracking-tight">Orange Money</span>
-                </div>
-
-                {/* Free Money Logo */}
-                <div className="flex items-center gap-1.5 bg-[#e21422]/15 hover:bg-[#e21422]/25 border border-[#e21422]/40 px-2.5 py-1.5 rounded-lg transition-colors group cursor-default" title="Free Money Sénégal">
-                  <div className="w-4 h-4 rounded bg-[#e21422] flex items-center justify-center font-black text-[8px] italic text-white shrink-0 leading-none">
-                    free
-                  </div>
-                  <span className="text-xs font-bold text-[#ff5260] tracking-tight">Free Money</span>
-                </div>
-
-                {/* Moov Money Logo */}
-                <div className="flex items-center gap-1.5 bg-[#005ca9]/15 hover:bg-[#005ca9]/25 border border-[#005ca9]/40 px-2.5 py-1.5 rounded-lg transition-colors group cursor-default" title="Moov Money Bénin & Togo">
-                  <div className="w-4 h-4 rounded bg-gradient-to-tr from-[#005ca9] to-[#f37021] flex items-center justify-center font-bold text-[8px] text-white shrink-0 leading-none">
-                    M
-                  </div>
-                  <span className="text-xs font-bold text-[#62b4ff] tracking-tight">Moov Money</span>
-                </div>
-
-                {/* MTN MoMo Logo */}
-                <div className="flex items-center gap-1.5 bg-[#ffcc00]/15 hover:bg-[#ffcc00]/25 border border-[#ffcc00]/40 px-2.5 py-1.5 rounded-lg transition-colors group cursor-default" title="MTN Mobile Money">
-                  <div className="w-4 h-4 rounded-full bg-[#ffcc00] flex items-center justify-center font-black text-[8px] text-slate-950 shrink-0 leading-none">
-                    M
-                  </div>
-                  <span className="text-xs font-bold text-[#ffe066] tracking-tight">MTN MoMo</span>
-                </div>
-
-                {/* Visa & Mastercard */}
-                <div className="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-2.5 py-1.5 rounded-lg cursor-default" title="Cartes Bancaires Visa & Mastercard 3D Secure">
-                  {/* Visa */}
-                  <span className="font-black italic text-xs tracking-tighter text-sky-400">VISA</span>
-                  <span className="text-slate-600">|</span>
-                  {/* Mastercard Circles */}
-                  <div className="flex items-center -space-x-1.5">
-                    <div className="w-3.5 h-3.5 rounded-full bg-[#eb001b]" />
-                    <div className="w-3.5 h-3.5 rounded-full bg-[#f79e1b] opacity-90" />
-                  </div>
-                </div>
-
-                {/* Virement Bancaire */}
-                <div className="flex items-center gap-1.5 bg-slate-800/80 border border-slate-700 px-2.5 py-1.5 rounded-lg text-slate-300 text-xs font-medium cursor-default" title="Virement bancaire professionnel CBAO, BICIS, BOA, SGBS">
-                  <span className="text-amber-400 font-bold">🏦</span>
-                  <span>Virement Bancaire</span>
-                </div>
+                <a
+                  href="https://wa.me/221771149539"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 px-2.5 py-1.5 rounded-lg transition-colors"
+                >
+                  <WhatsAppLogoIcon className="w-4 h-4" />
+                  <span className="text-xs font-bold text-emerald-300 tracking-tight">WhatsApp Direct</span>
+                </a>
+                <a
+                  href="mailto:contact@diarraenergie.com"
+                  className="flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 px-2.5 py-1.5 rounded-lg transition-colors"
+                >
+                  <EmailLogoIcon className="w-4 h-4" />
+                  <span className="text-xs font-bold text-sky-300 tracking-tight">Email Direct</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('contact')}
+                  className="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 px-2.5 py-1.5 rounded-lg transition-colors"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span className="text-xs font-bold text-amber-300 tracking-tight">En ligne</span>
+                </button>
               </div>
             </div>
           </div>
@@ -247,9 +206,9 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Col 4: Espace Client & Cadre Légal (Rubriques 13, 14, 15, 16, 17, 18) */}
+          {/* Col 4: Contact & Cadre Légal */}
           <div className="space-y-3">
-            <p className="text-white font-semibold text-xs uppercase tracking-wider">Espace Client & Légal</p>
+            <p className="text-white font-semibold text-xs uppercase tracking-wider">Contact &amp; Légal</p>
             <ul className="space-y-2 text-xs">
               <li>
                 <button
@@ -264,15 +223,15 @@ export const Footer: React.FC = () => {
                   onClick={() => setActiveTab('compte')}
                   className="hover:text-amber-400 transition-colors text-left"
                 >
-                  14. Mon compte & Suivi
+                  14. Mes Favoris &amp; Produits Aimés
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => setActiveTab('panier')}
+                  onClick={() => setActiveTab('devis')}
                   className="hover:text-amber-400 transition-colors text-left"
                 >
-                  15. Panier et commande
+                  15. Demande directe &amp; devis
                 </button>
               </li>
               <li>

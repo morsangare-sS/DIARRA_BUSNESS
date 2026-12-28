@@ -3,7 +3,6 @@ import { useApp } from '../../context/AppContext';
 import {
   ShieldCheck,
   Lock,
-  Mail,
   Eye,
   EyeOff,
   ArrowRight,
@@ -11,6 +10,7 @@ import {
   KeyRound,
   AlertCircle
 } from 'lucide-react';
+import { EmailLogoIcon } from '../common/BrandChannelIcons';
 
 export const AdminLoginView: React.FC = () => {
   const { loginAdmin, setActiveTab } = useApp();
@@ -92,8 +92,8 @@ export const AdminLoginView: React.FC = () => {
                 Identifiant ou Adresse E-mail
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                  <Mail className="w-4 h-4" />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <EmailLogoIcon className="w-4 h-4" />
                 </div>
                 <input
                   type="text"

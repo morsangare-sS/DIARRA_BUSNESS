@@ -4,16 +4,15 @@ import { COMPANY_CONTACTS } from '../../data/mockData';
 import {
   MapPin,
   Phone,
-  Mail,
   Clock,
   Send,
-  MessageCircle,
   Building,
   CheckCircle2
 } from 'lucide-react';
+import { EmailLogoIcon, WhatsAppLogoIcon } from '../common/BrandChannelIcons';
 
 export const ContactView: React.FC = () => {
-  const { showToast } = useApp();
+  const { showToast, sendProductInquiryToAdmin } = useApp();
 
   const [nom, setNom] = useState('');
   const [email, setEmail] = useState('');
@@ -25,8 +24,17 @@ export const ContactView: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    sendProductInquiryToAdmin({
+      canal: 'en_ligne',
+      clientNom: nom.trim() || 'Visiteur Contact',
+      clientEmail: email.trim(),
+      clientTelephone: telephone.trim(),
+      clientVille: pays,
+      message: `[Page Contact · ${sujet}] ${message.trim()}`,
+      pageSource: 'Page Contact & Agence'
+    });
     setSubmitted(true);
-    showToast('Votre message a été transmis à l’agence concernée.');
+    showToast('Votre message a été transmis à l’agence de Dakar.');
   };
 
   return (
@@ -67,7 +75,7 @@ export const ContactView: React.FC = () => {
                 <span className="font-mono font-semibold text-slate-900">{agence.telephone}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-amber-600 shrink-0" />
+                <EmailLogoIcon className="w-4 h-4" />
                 <span>contact@diarraenergie.com</span>
               </div>
             </div>
@@ -79,7 +87,7 @@ export const ContactView: React.FC = () => {
                 rel="noreferrer"
                 className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1.5"
               >
-                <MessageCircle className="w-3.5 h-3.5" />
+                <WhatsAppLogoIcon className="w-4 h-4" />
                 <span>WhatsApp direct agence Sénégal (+221 77 114 95 39)</span>
               </a>
             </div>

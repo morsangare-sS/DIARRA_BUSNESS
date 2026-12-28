@@ -1,15 +1,14 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
-import { X, Trash2, ShoppingBag, FileText } from 'lucide-react';
+import { X, Trash2, MessageCircle } from 'lucide-react';
 
 export const ProductComparisonModal: React.FC = () => {
   const {
     comparisonList,
     clearCompare,
     toggleCompare,
-    formatPrice,
-    addToCart,
-    setActiveTab
+    openDiscussionModal,
+    isAdminAuthenticated
   } = useApp();
 
   if (comparisonList.length === 0) return null;
@@ -83,21 +82,18 @@ export const ProductComparisonModal: React.FC = () => {
                   <p className="font-heading font-semibold text-xs text-slate-900 line-clamp-2">
                     {product.nom}
                   </p>
-                  <p className="font-mono text-sm font-bold text-slate-900">
-                    {product.estSurDevis ? 'Sur Devis' : formatPrice(product.prixFCFA)}
-                  </p>
-                  <button
-                    onClick={() => {
-                      if (product.estSurDevis) {
-                        setActiveTab('devis');
-                      } else {
-                        addToCart(product, 1);
-                      }
-                    }}
-                    className="w-full py-1.5 px-2 bg-amber-400 hover:bg-amber-500 text-slate-950 font-semibold text-[11px] rounded"
-                  >
-                    {product.estSurDevis ? 'Devis' : 'Commander'}
-                  </button>
+                  {!isAdminAuthenticated && (
+                    <button
+                      onClick={() => {
+                        clearCompare();
+                        openDiscussionModal(product, 1);
+                      }}
+                      className="w-full py-1.5 px-2 bg-amber-400 hover:bg-amber-500 text-slate-950 font-semibold text-[11px] rounded flex items-center justify-center gap-1"
+                    >
+                      <MessageCircle className="w-3 h-3 shrink-0" />
+                      <span>Contacter</span>
+                    </button>
+                  )}
                 </div>
               ))}
               {Array.from({ length: 4 - comparisonList.length }).map((_, i) => (

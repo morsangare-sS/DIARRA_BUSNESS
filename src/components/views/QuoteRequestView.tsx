@@ -134,10 +134,10 @@ export const QuoteRequestView: React.FC = () => {
 
         <div className="pt-4 flex justify-center gap-4">
           <button
-            onClick={() => setActiveTab('compte')}
+            onClick={() => setActiveTab('boutique')}
             className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs rounded-lg transition-colors"
           >
-            Suivre mon devis dans l'espace client
+            Retour au catalogue produits
           </button>
           <button
             onClick={() => {

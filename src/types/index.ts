@@ -170,6 +170,12 @@ export interface ClientAccount {
   raisonSociale?: string;
   dateInscription: string;
   motDePasse?: string;
+  favoris?: string[];
+  authProvider?: 'local' | 'google' | 'facebook' | 'twitter';
+  authProtocol?: string;
+  oidcSub?: string;
+  avatarUrl?: string;
+  emailVerified?: boolean;
 }
 
 export interface OrderCustomerInfo {
@@ -326,15 +332,36 @@ export interface NewsArticle {
   image?: string;
 }
 
+export type ContactChannel = 'whatsapp' | 'email' | 'en_ligne';
+
 export interface ChatMessage {
   id: string;
   sender: 'client' | 'admin';
   senderName: string;
   senderEmail?: string;
+  senderPhone?: string;
+  canalContact?: ContactChannel;
   texte: string;
   date: string;
   produitId?: string;
   produitNom?: string;
+  produitImage?: string;
+}
+
+export interface ProductInquirySnapshot {
+  id: string;
+  nom: string;
+  reference?: string;
+  categorie?: string;
+  sousCategorie?: string;
+  descriptionCourte?: string;
+  prixFCFA?: number;
+  image?: string;
+  imageUrlAbsolue?: string;
+  galerie?: string[];
+  quantiteSouhaitee?: number;
+  specs?: ProductSpecs;
+  canalContact?: ContactChannel;
 }
 
 export interface ClientDiscussion {
@@ -343,14 +370,10 @@ export interface ClientDiscussion {
   clientNom: string;
   clientEmail: string;
   clientTelephone?: string;
+  clientVille?: string;
+  canalContact?: ContactChannel;
   pageSource?: string; // e.g. "Page Boutique", "Page Éclairage Solaire", "Page Pompage Solaire"
-  produitReference?: {
-    id: string;
-    nom: string;
-    reference?: string;
-    prixFCFA?: number;
-    image?: string;
-  };
+  produitReference?: ProductInquirySnapshot;
   dernierMessage: string;
   dateDernierMessage: string;
   nbNonLusAdmin: number;
