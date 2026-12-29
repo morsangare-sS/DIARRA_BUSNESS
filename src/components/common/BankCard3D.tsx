@@ -251,7 +251,7 @@ export const BankCard3D: React.FC<BankCard3DProps> = ({
                     Cette carte est protégée par les protocoles bancaires SSL 256-bit et 3D Secure.
                   </p>
                   <p className="text-amber-400/90 font-mono">
-                    Service Sécurité Monétique DIARRA ENERGIE • Tél: +221 77 114 95 39
+                    Service Sécurité Monétique DIARRA ENERGIE • Tél: +86 138 1314 2896
                   </p>
                 </div>
               </div>

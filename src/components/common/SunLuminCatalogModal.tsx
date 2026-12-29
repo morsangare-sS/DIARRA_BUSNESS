@@ -77,13 +77,13 @@ export const SunLuminCatalogModal: React.FC = () => {
             </button>
 
             <a
-              href="https://wa.me/221771149539?text=Bonjour,%20je%20souhaite%20obtenir%20des%20informations%20sur%20le%20catalogue%20technique%20SunLumin%20SLM-TYN"
+              href="https://wa.me/8613813142896?text=Bonjour,%20je%20souhaite%20obtenir%20des%20informations%20sur%20le%20catalogue%20technique%20SunLumin%20SLM-TYN"
               target="_blank"
               rel="noopener noreferrer"
               className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-lg transition-colors flex items-center gap-1.5"
             >
               <PhoneCall className="w-3.5 h-3.5" />
-              <span>Bureau Sénégal : +221 77 114 95 39</span>
+              <span>Contact / WhatsApp : +86 138 1314 2896</span>
             </a>
 
             <button
@@ -584,8 +584,8 @@ export const SunLuminCatalogModal: React.FC = () => {
                   <div className="space-y-2 text-slate-300">
                     <p>
                       <strong>Téléphone / WhatsApp :</strong>{' '}
-                      <a href="tel:+221771149539" className="text-amber-300 font-mono font-bold hover:underline">
-                        +221 77 114 95 39
+                      <a href="tel:+8613813142896" className="text-amber-300 font-mono font-bold hover:underline">
+                        +86 138 1314 2896
                       </a>
                     </p>
                     <p>
@@ -607,7 +607,7 @@ export const SunLuminCatalogModal: React.FC = () => {
 
                   <div className="pt-2">
                     <a
-                      href="https://wa.me/221771149539?text=Bonjour,%20je%20contacte%20le%20Bureau%20S%C3%A9n%C3%A9gal%20concernant%20le%20catalogue%20SunLumin"
+                      href="https://wa.me/8613813142896?text=Bonjour,%20je%20contacte%20le%20Bureau%20S%C3%A9n%C3%A9gal%20concernant%20le%20catalogue%20SunLumin"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition-colors"

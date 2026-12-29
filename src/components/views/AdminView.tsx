@@ -745,7 +745,7 @@ export const AdminView: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-white/95 mt-1 leading-relaxed">
-                Des notifications de suivi viennent d’être enregistrées pour la Direction (+221 77 114 95 39).
+                Des notifications de suivi viennent d’être enregistrées pour la Direction (+86 138 1314 2896).
               </p>
             </div>
           </div>
@@ -2119,7 +2119,7 @@ export const AdminView: React.FC = () => {
                     {order.smsAlerteEnvoye && (
                       <p className="text-[10px] text-emerald-700 font-semibold mt-1 flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3 text-emerald-600 inline" />
-                        <span>Alerte SMS expédiée à la Direction (+221 77 114 95 39)</span>
+                        <span>Alerte SMS expédiée à la Direction (+86 138 1314 2896)</span>
                       </p>
                     )}
                   </div>
@@ -2177,7 +2177,7 @@ export const AdminView: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                Notifications instantanées dès qu’un client <strong>veut payer ses achats</strong> (sur la page de règlement) et dès qu'un <strong>paiement Wave ou Orange Money</strong> est validé avec notification SMS à la Direction (+221 77 114 95 39).
+                Notifications instantanées dès qu’un client <strong>veut payer ses achats</strong> (sur la page de règlement) et dès qu'un <strong>paiement Wave ou Orange Money</strong> est validé avec notification SMS à la Direction (+86 138 1314 2896).
               </p>
             </div>
 

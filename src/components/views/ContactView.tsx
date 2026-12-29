@@ -76,19 +76,19 @@ export const ContactView: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <EmailLogoIcon className="w-4 h-4" />
-                <span>contact@diarraenergie.com</span>
+                <span>abdou@sunluminsolar.com</span>
               </div>
             </div>
 
             <div className="pt-3 border-t border-slate-100">
               <a
-                href="https://wa.me/221771149539"
+                href="https://wa.me/8613813142896"
                 target="_blank"
                 rel="noreferrer"
                 className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1.5"
               >
                 <WhatsAppLogoIcon className="w-4 h-4" />
-                <span>WhatsApp direct agence Sénégal (+221 77 114 95 39)</span>
+                <span>WhatsApp direct (+86 138 1314 2896)</span>
               </a>
             </div>
           </div>
@@ -146,7 +146,7 @@ export const ContactView: React.FC = () => {
                     required
                     value={telephone}
                     onChange={(e) => setTelephone(e.target.value)}
-                    placeholder="Ex: +221 77 114 95 39"
+                    placeholder="Ex: +86 138 1314 2896"
                     className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg"
                   />
                 </div>
@@ -236,7 +236,7 @@ export const ContactView: React.FC = () => {
               Pour la consultation de dossiers techniques, DAO ou transmission de bordereaux de prix unitaires (BPU), adressez directement vos documents à :
             </p>
             <p className="font-mono text-amber-950 font-bold pt-1">
-              appels-offres@diarraenergie.com
+              abdou@sunluminsolar.com
             </p>
           </div>
         </div>

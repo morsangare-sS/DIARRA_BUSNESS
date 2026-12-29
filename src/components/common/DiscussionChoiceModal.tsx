@@ -49,8 +49,8 @@ export const DiscussionChoiceModal: React.FC = () => {
 
   if (!isDiscussionChoiceOpen) return null;
 
-  const currentDisplayPhone = '+221 77 114 95 39';
-  const adminEmail = 'contact@diarraenergie.com';
+  const currentDisplayPhone = '+86 138 1314 2896';
+  const adminEmail = 'abdou@sunluminsolar.com';
   const payload = buildProductContactPayload(
     activeDiscussionProduct,
     discussionQuantity,

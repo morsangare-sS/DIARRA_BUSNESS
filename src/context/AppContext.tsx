@@ -897,7 +897,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   ) => {
     const prod = product || activeDiscussionProduct;
     const qty = Math.max(1, quantity || 1);
-    const originPhone = '221771149539';
+    const originPhone = '8613813142896';
 
     if (!prod) {
       const baseText =
@@ -910,7 +910,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         whatsappUrl: `https://wa.me/${originPhone}?text=${encodeURIComponent(baseText)}`,
         emailSubject: 'Demande de renseignements — DIARRA ENERGIE & BUSINESS',
         emailBody: baseText,
-        mailtoUrl: `mailto:contact@diarraenergie.com?subject=${encodeURIComponent(
+        mailtoUrl: `mailto:abdou@sunluminsolar.com?subject=${encodeURIComponent(
           'Demande de renseignements — DIARRA ENERGIE & BUSINESS'
         )}&body=${encodeURIComponent(baseText)}`
       };
@@ -977,7 +977,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       whatsappUrl: `https://wa.me/${originPhone}?text=${encodeURIComponent(whatsappText)}`,
       emailSubject,
       emailBody,
-      mailtoUrl: `mailto:contact@diarraenergie.com?subject=${encodeURIComponent(
+      mailtoUrl: `mailto:abdou@sunluminsolar.com?subject=${encodeURIComponent(
         emailSubject
       )}&body=${encodeURIComponent(emailBody)}`
     };
@@ -1041,9 +1041,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const canalLabel =
       params.canal === 'whatsapp'
-        ? 'WhatsApp (+221 77 114 95 39)'
+        ? 'WhatsApp (+86 138 1314 2896)'
         : params.canal === 'email'
-        ? 'Email (contact@diarraenergie.com)'
+        ? 'Email (abdou@sunluminsolar.com)'
         : 'Messagerie En Ligne';
 
     const defaultText = prodToAttach
@@ -1385,7 +1385,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         prenom,
         nomComplet: `${prenom} ${nom} (Google)`,
         email,
-        telephone: '+221 77 114 95 39',
+        telephone: '+86 138 1314 2896',
         ville: 'Dakar',
         pays: selectedCountry || 'Sénégal',
         typeClient: 'particulier',
@@ -2029,7 +2029,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           datePaiement: '2026-10-10 14:22',
           statut: 'traite',
           smsEnvoye: true,
-          smsDestinataire: '+221 77 114 95 39 (Direction & Caisse)',
+          smsDestinataire: '+86 138 1314 2896 (Direction & Caisse)',
           smsContenu: '[DIARRA ENERGIE] Paiement Wave reçu : 905 000 FCFA de Amadou Diallo (+221 77 555 12 34). Réf Tx: WV-2026-99410-SN. Commande DEB-CMD-2026-0842.'
         },
         {
@@ -2045,7 +2045,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           datePaiement: '2026-10-12 11:32',
           statut: 'non_lu',
           smsEnvoye: true,
-          smsDestinataire: '+221 77 114 95 39 (Direction & Caisse)',
+          smsDestinataire: '+86 138 1314 2896 (Direction & Caisse)',
           smsContenu: '[DIARRA ENERGIE] Paiement Orange Money reçu : 395 000 FCFA de Fatou Sall (+221 78 444 88 99). Réf Tx: OM-SN-772190-DKR. Commande DEB-CMD-2026-0915.'
         }
       ];
@@ -2075,7 +2075,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       datePaiement: new Date().toISOString().replace('T', ' ').slice(0, 16),
       statut: 'non_lu',
       smsEnvoye: true,
-      smsDestinataire: intentData.smsDestinataire || '+221 77 114 95 39 (Direction & Caisse)',
+      smsDestinataire: intentData.smsDestinataire || '+86 138 1314 2896 (Direction & Caisse)',
       smsContenu: intentData.smsContenu || `[DIARRA ENERGIE] ALERTE ACHAT : Le client ${intentData.clientNom} (${intentData.clientTelephone}) veut payer ses achats pour ${intentData.montantFCFA.toLocaleString('fr-FR')} FCFA via ${intentData.moyenPaiement.toUpperCase().replace('_', ' ')}.`
     };
 

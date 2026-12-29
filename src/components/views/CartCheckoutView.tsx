@@ -211,7 +211,7 @@ export const CartCheckoutView: React.FC = () => {
                       DIARRA ENERGIE & BUSINESS
               Solutions Solaires & Matériels Électriques
           Siège : Route de la VDN, Immeuble Solaire R+3, Dakar
-            Tél : +221 77 114 95 39 | contact@diarraenergie.com
+            Tél : +86 138 1314 2896 | abdou@sunluminsolar.com
             NINEA : 00984512  |  RCCM : SN.DKR.2024.B.18942
 ========================================================================
                   TICKET DE CAISSE & REÇU DE PAIEMENT
@@ -247,7 +247,7 @@ GARANTIES & CONDITIONS :
 - Matériels solaires garantis de 2 à 5 ans selon les spécifications.
 - Ce ticket de caisse certifie l'encaissement PayTech et tient lieu de
   justificatif comptable et de bon d'enlèvement / livraison.
-- Service technique & SAV : +221 77 114 95 39
+- Service technique & SAV : +86 138 1314 2896
 ========================================================================
         Merci de votre confiance en DIARRA ENERGIE & BUSINESS !
 ========================================================================`;
@@ -265,7 +265,7 @@ GARANTIES & CONDITIONS :
 
   const sendPaymentIntentAlertToAdmin = (channelLabel?: string) => {
     const clientLabel = nomComplet || currentClient?.nomComplet || 'Client Boutique';
-    const clientPhone = telephone || currentClient?.telephone || '+221 77 114 95 39';
+    const clientPhone = telephone || currentClient?.telephone || '+86 138 1314 2896';
     const articlesList = cart.map((i) => `${i.quantity}x ${i.product.nom}`).join(', ');
     const usedChannel = channelLabel || `PayTech (${paytechChannel})`;
 
@@ -282,7 +282,7 @@ GARANTIES & CONDITIONS :
       articlesResume: articlesList,
       articlesCount: cart.length,
       smsEnvoye: true,
-      smsDestinataire: '+221 77 114 95 39 (Direction Générale & Caisse)',
+      smsDestinataire: '+86 138 1314 2896 (Direction Générale & Caisse)',
       smsContenu: smsMessage
     });
   };
@@ -299,7 +299,7 @@ GARANTIES & CONDITIONS :
     const smsText = `[ALERTE PAYTECH DIARRA ENERGIE] Nouveau paiement PayTech (${channelLabel}) confirmé : ${totalGeneral.toLocaleString('fr-FR')} FCFA de ${clientLabel} (${senderPhone}). Réf Tx: ${refCode}. Reçu officiel débloqué.`;
 
     const smsLog = {
-      destinataire: '+221 77 114 95 39 (Direction Générale & Caisse Centrale)',
+      destinataire: '+86 138 1314 2896 (Direction Générale & Caisse Centrale)',
       date: nowStr,
       texte: smsText
     };
@@ -319,7 +319,7 @@ GARANTIES & CONDITIONS :
       smsContenu: smsText
     });
 
-    showToast(`Paiement PayTech (${channelLabel}) confirmé ! Direction alertée en ligne & par SMS (+221 77 114 95 39).`);
+    showToast(`Paiement PayTech (${channelLabel}) confirmé ! Direction alertée en ligne & par SMS (+86 138 1314 2896).`);
   };
 
   // Handle return redirect query parameters from PayTech (?paytech_status=success&ref=...)
@@ -349,7 +349,7 @@ GARANTIES & CONDITIONS :
               finalizeVerifiedPaytech(
                 data.transaction.transaction_id || ptRef,
                 data.transaction.payment_method || paytechChannel,
-                data.transaction.payer_phone || telephone || '+221 77 114 95 39'
+                data.transaction.payer_phone || telephone || '+86 138 1314 2896'
               );
               sessionStorage.removeItem('deb_paytech_pending_draft');
             }
@@ -483,7 +483,7 @@ GARANTIES & CONDITIONS :
         finalizeVerifiedPaytech(
           data.transaction.transaction_id || paytechSession.ref_command,
           data.transaction.payment_method || paytechChannel,
-          data.transaction.payer_phone || paytechPhone || telephone || '+221 77 114 95 39'
+          data.transaction.payer_phone || paytechPhone || telephone || '+86 138 1314 2896'
         );
       } else {
         setVerificationError("Paiement encore en attente sur PayTech. Complétez le règlement sur la page PayTech puis vérifiez à nouveau.");
@@ -556,7 +556,7 @@ GARANTIES & CONDITIONS :
         texte: smsAlertDispatched.texte,
         statut: 'delivre'
       } : {
-        destinataire: '+221 77 114 95 39 (Direction & Caisse)',
+        destinataire: '+86 138 1314 2896 (Direction & Caisse)',
         dateEnvoi: nowIso,
         texte: `Paiement ${moyenPaiement} validé pour ${formatPrice(totalGeneral)}`,
         statut: 'delivre'
@@ -942,7 +942,7 @@ GARANTIES & CONDITIONS :
                 <input
                   type="tel"
                   required
-                  placeholder="Ex: +221 77 114 95 39"
+                  placeholder="Ex: +86 138 1314 2896"
                   value={telephone}
                   onChange={(e) => setTelephone(e.target.value)}
                   className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg"
@@ -1259,7 +1259,7 @@ GARANTIES & CONDITIONS :
                   🔒 Protocole de Sécurité Financière PayTech — DIARRA ENERGIE
                 </span>
                 <p className="text-[11px] text-amber-900 leading-relaxed">
-                  <strong>La commande ne peut être validée et aucun reçu officiel ne peut être généré</strong> tant que la passerelle PayTech n'a pas confirmé votre règlement. Dès la confirmation PayTech, la direction est immédiatement alertée en ligne et par SMS (+221 77 114 95 39).
+                  <strong>La commande ne peut être validée et aucun reçu officiel ne peut être généré</strong> tant que la passerelle PayTech n'a pas confirmé votre règlement. Dès la confirmation PayTech, la direction est immédiatement alertée en ligne et par SMS (+86 138 1314 2896).
                 </p>
               </div>
             </div>
@@ -1393,7 +1393,7 @@ GARANTIES & CONDITIONS :
                       type="tel"
                       value={paytechPhone}
                       onChange={(e) => setPaytechPhone(e.target.value)}
-                      placeholder="Ex: +221 77 114 95 39"
+                      placeholder="Ex: +86 138 1314 2896"
                       className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs font-mono"
                     />
                   </div>
@@ -1425,7 +1425,7 @@ GARANTIES & CONDITIONS :
                   </div>
                   <p className="text-xs text-emerald-900 leading-relaxed">
                     Référence Transaction PayTech : <strong className="font-mono">{verifiedTransactionRef}</strong> · Émetteur : <strong className="font-mono">{verifiedSenderPhone}</strong>.<br />
-                    La direction a été notifiée instantanément en ligne et par SMS (+221 77 114 95 39). Vous pouvez maintenant valider votre commande ci-dessous pour générer votre reçu officiel.
+                    La direction a été notifiée instantanément en ligne et par SMS (+86 138 1314 2896). Vous pouvez maintenant valider votre commande ci-dessous pour générer votre reçu officiel.
                   </p>
                 </div>
               ) : paytechSession.mode === 'live' && paytechSession.redirect_url ? (
@@ -1475,7 +1475,7 @@ GARANTIES & CONDITIONS :
                       type="tel"
                       value={paytechPhone}
                       onChange={(e) => setPaytechPhone(e.target.value)}
-                      placeholder="Ex: +221 77 114 95 39"
+                      placeholder="Ex: +86 138 1314 2896"
                       className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono"
                     />
                   </div>
@@ -1673,7 +1673,7 @@ GARANTIES & CONDITIONS :
               </p>
               <p className="text-[10px] text-slate-500 leading-tight">
                 Km 4,5 Boulevard du Centenaire de la Commune de Dakar, Sénégal<br />
-                Tél : +221 77 114 95 39 · E-mail : contact@diarra-energie.sn<br />
+                Tél : +86 138 1314 2896 · E-mail : abdou@sunluminsolar.com<br />
                 NINEA : 00984512 · RCCM : SN.DKR.2024.B.18942
               </p>
 
@@ -1747,7 +1747,7 @@ GARANTIES & CONDITIONS :
                 )}
                 <div className="pt-1">
                   <span className="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-[10px] font-bold block sm:inline-block">
-                    ✓ Alerte Direction transmise : SMS envoyé au +221 77 114 95 39
+                    ✓ Alerte Direction transmise : SMS envoyé au +86 138 1314 2896
                   </span>
                 </div>
               </div>
@@ -1841,7 +1841,7 @@ GARANTIES & CONDITIONS :
               <p className="leading-relaxed">
                 Ce ticket de caisse constitue votre justificatif de paiement et votre bon d'enlèvement officiel.<br />
                 Garantie constructeur de 2 à 5 ans selon les spécifications des matériels.<br />
-                En cas de question ou de suivi SAV, contactez notre service client au <strong>+221 77 114 95 39</strong>.
+                En cas de question ou de suivi SAV, contactez notre service client au <strong>+86 138 1314 2896</strong>.
               </p>
 
               <p className="font-bold text-slate-800 text-[11px] pt-1 uppercase tracking-wider">

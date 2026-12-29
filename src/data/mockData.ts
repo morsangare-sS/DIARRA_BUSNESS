@@ -3779,7 +3779,7 @@ export const DELIVERY_ZONES = [
     villes: ['Dakar', 'Pikine', 'Guédiawaye', 'Rufisque', 'Thiès', 'Mbour', 'Saint-Louis', 'Kaolack', 'Ziguinchor', 'Touba'],
     fraisBaseFCFA: 5000,
     delaiMoyen: '24h à 72h',
-    contactSupport: '+221 77 114 95 39',
+    contactSupport: '+86 138 1314 2896',
     agenceLocale: 'Direction Générale Sénégal, VDN / Almadies, Dakar'
   }
 ];
@@ -3787,16 +3787,16 @@ export const DELIVERY_ZONES = [
 export const COMPANY_CONTACTS = {
   raisonSociale: 'DIARRA ENERGIE & BUSINESS',
   slogan: 'L’Excellence de l’Énergie Solaire & de l’Éclairage Public au Sénégal',
-  emailCommercial: 'contact@diarraenergie.com',
-  emailDevis: 'devis@diarraenergie.com',
-  whatsappPrincipal: '+221771149539',
-  telephonePrincipal: '+221 77 114 95 39',
+  emailCommercial: 'abdou@sunluminsolar.com',
+  emailDevis: 'abdou@sunluminsolar.com',
+  whatsappPrincipal: '+8613813142896',
+  telephonePrincipal: '+86 138 1314 2896',
   heuresOuverture: 'Du Lundi au Vendredi : 08h00 - 18h30 | Samedi : 08h30 - 13h00',
   adresses: [
     {
       pays: 'Sénégal (Siège National & Direction)',
       adresse: 'Route de la VDN, Immeuble Solaire R+3, Dakar',
-      telephone: '+221 77 114 95 39'
+      telephone: '+86 138 1314 2896'
     }
   ]
 };
@@ -3808,7 +3808,7 @@ export const INITIAL_CLIENTS: ClientAccount[] = [
     prenom: 'Mor',
     nomComplet: 'Mor Sangaré',
     email: 'morsangare@gmail.com',
-    telephone: '+221 77 114 95 39',
+    telephone: '+86 138 1314 2896',
     ville: 'Dakar',
     pays: 'Sénégal',
     adresse: 'Almadies, Zone Résidentielle',

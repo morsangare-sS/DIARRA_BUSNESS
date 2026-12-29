@@ -26,7 +26,7 @@ export const WhatsAppButton: React.FC = () => {
     );
   }, [locationLabel]);
 
-  const currentPhone = '221771149539';
+  const currentPhone = '8613813142896';
 
   const handleSend = () => {
     const encoded = encodeURIComponent(customMessage);

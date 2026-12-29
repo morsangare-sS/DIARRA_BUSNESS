@@ -27,7 +27,8 @@ import {
   ExternalLink,
   Lightbulb,
   Cpu,
-  Heart
+  Heart,
+  Home
 } from 'lucide-react';
 import { WhatsAppLogoIcon } from '../common/BrandChannelIcons';
 
@@ -123,8 +124,8 @@ export const Navbar: React.FC = () => {
           {/* Brand quick info */}
           <div className="flex items-center gap-1.5 shrink min-w-0 overflow-hidden">
             <span className="text-amber-400 font-bold tracking-tight whitespace-nowrap text-[10px] sm:text-xs">
-              <span className="hidden xs:inline">⚡ DIARRA ENERGIE</span>
-              <span className="xs:hidden">⚡ DEB</span>
+              <span className="hidden xs:inline">DIARRA ENERGIE</span>
+              <span className="xs:hidden">DEB</span>
             </span>
             <span className="text-slate-500 hidden sm:inline">&amp; BUSINESS</span>
             <span className="text-slate-600 hidden md:inline">|</span>
@@ -270,22 +271,17 @@ export const Navbar: React.FC = () => {
                 {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6 text-slate-900" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6 text-slate-900" />}
               </button>
 
-              {/* Brand Logo & Wordmark (Scale cleanly on all phones: iPhone, Samsung, Nokia, Tablets & PC) */}
+              {/* Brand Logo (Exact original unmodified PNG) */}
               <button
                 onClick={() => setActiveTab('accueil')}
-                className="flex items-center gap-1.5 xs:gap-2 sm:gap-2.5 text-left group shrink-0"
+                className="flex items-center text-left group shrink-0 bg-white px-1 py-0.5"
+                aria-label="DIARRA ENERGIE & BUSINESS - Accueil"
               >
-                <div className="w-7 h-7 xs:w-8 xs:h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-tr from-amber-600 via-amber-500 to-amber-400 flex items-center justify-center text-slate-950 font-extrabold text-sm xs:text-base sm:text-lg shadow-xs group-hover:scale-105 transition-transform shrink-0">
-                  ⚡
-                </div>
-                <div className="min-w-0">
-                  <span className="font-heading font-extrabold text-xs xs:text-sm sm:text-base lg:text-base xl:text-lg tracking-tight text-slate-900 whitespace-nowrap block leading-tight">
-                    DIARRA ENERGIE
-                  </span>
-                  <span className="text-[7px] xs:text-[8px] sm:text-[9px] uppercase font-bold tracking-widest text-amber-600 block -mt-0.5 sm:-mt-1">
-                    & BUSINESS
-                  </span>
-                </div>
+                <img
+                  src="/assets/aistudio/logo_c0088f0e.png"
+                  alt="DIARRA ENERGIE & BUSINESS"
+                  className="h-9 xs:h-10 sm:h-11 lg:h-12 w-auto max-w-[180px] sm:max-w-[220px] object-contain shrink-0"
+                />
               </button>
             </div>
 
@@ -692,7 +688,7 @@ export const Navbar: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <span>⚡</span>
+                    <Home className="w-4 h-4 text-amber-600" />
                     <span>Page d'Accueil</span>
                   </div>
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
@@ -801,7 +797,7 @@ export const Navbar: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <a
-                  href="https://wa.me/221771149539"
+                  href="https://wa.me/8613813142896"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold rounded-xl border border-emerald-200 flex items-center justify-center gap-1.5"

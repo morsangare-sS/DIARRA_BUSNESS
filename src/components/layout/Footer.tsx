@@ -53,13 +53,12 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Col 1: Identity & Regional Hubs */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded bg-amber-500 flex items-center justify-center text-slate-950 font-bold text-lg">
-                ⚡
-              </div>
-              <span className="font-heading font-extrabold text-white text-base tracking-tight">
-                DIARRA ENERGIE & BUSINESS
-              </span>
+            <div className="inline-flex bg-white px-2.5 py-1.5 rounded-lg">
+              <img
+                src="/assets/aistudio/logo_c0088f0e.png"
+                alt="DIARRA ENERGIE & BUSINESS"
+                className="h-12 sm:h-14 w-auto object-contain"
+              />
             </div>
             <p className="text-xs leading-relaxed text-slate-400 max-w-sm">
               Maître d'œuvre et fournisseur d'équipements solaires, éclairage public photovoltaïque et électrique, systèmes de pompage pour forages et kits d'autonomie énergétique en Afrique de l'Ouest.
@@ -68,11 +67,11 @@ export const Footer: React.FC = () => {
             <div className="space-y-2 pt-2 text-xs">
               <div className="flex items-center gap-2 text-slate-300">
                 <Phone className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span>+221 77 114 95 39 (Dakar, Sénégal)</span>
+                <span>+86 138 1314 2896</span>
               </div>
               <div className="flex items-center gap-2 text-slate-300">
                 <EmailLogoIcon className="w-4 h-4" />
-                <span>contact@diarraenergie.com</span>
+                <span>abdou@sunluminsolar.com</span>
               </div>
             </div>
 
@@ -85,7 +84,7 @@ export const Footer: React.FC = () => {
 
               <div className="flex flex-wrap items-center gap-2">
                 <a
-                  href="https://wa.me/221771149539"
+                  href="https://wa.me/8613813142896"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 px-2.5 py-1.5 rounded-lg transition-colors"
@@ -94,7 +93,7 @@ export const Footer: React.FC = () => {
                   <span className="text-xs font-bold text-emerald-300 tracking-tight">WhatsApp Direct</span>
                 </a>
                 <a
-                  href="mailto:contact@diarraenergie.com"
+                  href="mailto:abdou@sunluminsolar.com"
                   className="flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 px-2.5 py-1.5 rounded-lg transition-colors"
                 >
                   <EmailLogoIcon className="w-4 h-4" />

@@ -777,7 +777,7 @@ async function startServer() {
         ref_command: tx.ref_command,
         transaction_id: transactionId,
         payment_method: tx.payment_method,
-        payer_phone: tx.payer_phone || tx.client?.telephone || '+221 77 114 95 39',
+        payer_phone: tx.payer_phone || tx.client?.telephone || '+86 138 1314 2896',
         paid_at: tx.paid_at
       });
     } catch (err: any) {
