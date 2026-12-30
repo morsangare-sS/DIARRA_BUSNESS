@@ -279,7 +279,7 @@ export const ProjectsView: React.FC = () => {
       </div>
 
       {/* Call to action card */}
-      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-amber-950 text-white rounded-3xl p-8 sm:p-12 border border-slate-700 relative overflow-hidden shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8">
+      <div className="bg-gradient-to-br from-[#041538] via-[#052B72] to-[#094F95] text-white rounded-3xl p-8 sm:p-12 border border-slate-700/60 relative overflow-hidden shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8">
         <div className="space-y-3 max-w-2xl">
           <div className="inline-flex items-center gap-2 bg-amber-400/20 text-amber-300 text-xs font-semibold px-3 py-1 rounded-full border border-amber-400/30">
             <Sparkles className="w-3.5 h-3.5" />

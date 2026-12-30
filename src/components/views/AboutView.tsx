@@ -33,7 +33,7 @@ export const AboutView: React.FC = () => {
       {/* Vision, Mission, Valeurs */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="p-6 bg-white rounded-xl border border-slate-200 space-y-3">
-          <div className="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+          <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold border border-amber-200/70">
             <Compass className="w-5 h-5" />
           </div>
           <h2 className="font-heading font-bold text-lg text-slate-900">Notre Mission</h2>
@@ -43,7 +43,7 @@ export const AboutView: React.FC = () => {
         </div>
 
         <div className="p-6 bg-white rounded-xl border border-slate-200 space-y-3">
-          <div className="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+          <div className="w-10 h-10 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center font-bold border border-sky-200/70">
             <Globe className="w-5 h-5" />
           </div>
           <h2 className="font-heading font-bold text-lg text-slate-900">Notre Vision Régionale</h2>
@@ -53,7 +53,7 @@ export const AboutView: React.FC = () => {
         </div>
 
         <div className="p-6 bg-white rounded-xl border border-slate-200 space-y-3">
-          <div className="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+          <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold border border-emerald-200/70">
             <Shield className="w-5 h-5" />
           </div>
           <h2 className="font-heading font-bold text-lg text-slate-900">Rigueur & Qualité</h2>

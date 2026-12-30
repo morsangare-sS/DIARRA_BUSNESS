@@ -76,7 +76,7 @@ export const PartnershipsGallery: React.FC = () => {
       {/* BLOC 1 : Les deux premières photos (Direction) */}
       <div className="space-y-5">
         <div className="flex items-center gap-2.5 pb-2 border-b border-slate-200">
-          <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200/70">
             <Handshake className="w-4 h-4" />
           </div>
           <div>

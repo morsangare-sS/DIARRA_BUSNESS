@@ -41,7 +41,7 @@ export const SunLuminCatalogModal: React.FC = () => {
       <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] print:max-h-none print:shadow-none print:border-none">
         
         {/* Modal Top Header */}
-        <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 text-white p-4 sm:p-6 shrink-0 relative border-b border-amber-500/30">
+        <div className="bg-gradient-to-r from-[#041538] via-[#052B72] to-[#094F95] text-white p-4 sm:p-6 shrink-0 relative border-b border-amber-400/40">
           <button
             onClick={closeSunLuminModal}
             className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors print:hidden"

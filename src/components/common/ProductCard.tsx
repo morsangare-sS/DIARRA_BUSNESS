@@ -39,7 +39,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const liked = isFavorite(product.id);
 
   return (
-    <div className="group bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col hover:border-slate-300 hover:shadow-md transition-all duration-200">
+    <div className="group bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col hover:border-slate-900/35 hover:shadow-md transition-all duration-200">
       {/* Product Image Area */}
       <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden">
         {!imgError ? (
@@ -186,7 +186,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           {/* Product Title */}
           <h3
             onClick={() => setSpecModalProduct(product)}
-            className="font-heading font-semibold text-slate-900 text-sm leading-snug line-clamp-2 hover:text-amber-600 cursor-pointer transition-colors"
+            className="font-heading font-semibold text-slate-900 text-sm leading-snug line-clamp-2 hover:text-sky-600 cursor-pointer transition-colors"
           >
             {product.nom}
           </h3>

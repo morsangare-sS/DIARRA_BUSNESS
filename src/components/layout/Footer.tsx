@@ -9,8 +9,9 @@ export const Footer: React.FC = () => {
 
   return (
     <footer className="bg-slate-950 text-slate-400 text-sm border-t border-slate-800">
+      <div className="h-1 w-full diarra-brand-bar" aria-hidden="true" />
       {/* Regional Commitment & Value Proposition Strip */}
-      <div className="border-b border-slate-900 bg-slate-900/40">
+      <div className="border-b border-slate-800/70 bg-slate-900/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-slate-300">
             <div className="flex items-start gap-3">

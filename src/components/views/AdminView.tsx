@@ -2044,7 +2044,7 @@ export const AdminView: React.FC = () => {
                       <td className="p-3">
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                           p.estSurDevis
-                            ? 'bg-purple-100 text-purple-900'
+                            ? 'bg-sky-100 text-sky-900'
                             : 'bg-emerald-100 text-emerald-900'
                         }`}>
                           {p.estSurDevis ? 'Devis technique' : 'Achat direct boutique'}

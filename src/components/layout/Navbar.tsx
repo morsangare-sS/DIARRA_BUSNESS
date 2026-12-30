@@ -118,8 +118,11 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
+      {/* Ligne signature tricolore du logo DIARRA ENERGIE & BUSINESS */}
+      <div className="h-1 w-full diarra-brand-bar" aria-hidden="true" />
+
       {/* 1. Top Banner: Brand Info, Currency (FCFA), World Language Translation & Client Account */}
-      <div className="bg-slate-900 text-slate-300 text-xs border-b border-slate-800 w-full max-w-full">
+      <div className="bg-slate-950 text-slate-300 text-xs border-b border-slate-800/80 w-full max-w-full">
         <div className="w-full max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-1 sm:py-1.5 flex flex-wrap items-center justify-between gap-1.5">
           {/* Brand quick info */}
           <div className="flex items-center gap-1.5 shrink min-w-0 overflow-hidden">
@@ -289,8 +292,8 @@ export const Navbar: React.FC = () => {
             <nav className="hidden lg:flex flex-nowrap items-center gap-2 xl:gap-3.5 2xl:gap-5 text-xs xl:text-[13px] 2xl:text-sm font-semibold text-slate-700 shrink-0">
               <button
                 onClick={() => setActiveTab('boutique')}
-                className={`inline-flex items-center transition-colors whitespace-nowrap hover:text-amber-600 py-1.5 px-1 border-b-2 ${
-                  activeTab === 'boutique' ? 'text-amber-600 font-bold border-amber-500' : 'border-transparent'
+                className={`inline-flex items-center transition-colors whitespace-nowrap hover:text-slate-900 py-1.5 px-1 border-b-2 ${
+                  activeTab === 'boutique' ? 'text-slate-900 font-bold border-amber-400' : 'border-transparent'
                 }`}
               >
                 Boutique en Ligne
@@ -298,8 +301,8 @@ export const Navbar: React.FC = () => {
 
               <button
                 onClick={() => setActiveTab('eclairage-solaire')}
-                className={`inline-flex items-center transition-colors whitespace-nowrap hover:text-amber-600 py-1.5 px-1 border-b-2 ${
-                  activeTab === 'eclairage-solaire' ? 'text-amber-600 font-bold border-amber-500' : 'border-transparent'
+                className={`inline-flex items-center transition-colors whitespace-nowrap hover:text-slate-900 py-1.5 px-1 border-b-2 ${
+                  activeTab === 'eclairage-solaire' ? 'text-slate-900 font-bold border-amber-400' : 'border-transparent'
                 }`}
               >
                 Éclairage Solaire
@@ -307,8 +310,8 @@ export const Navbar: React.FC = () => {
 
               <button
                 onClick={() => setActiveTab('pompage-solaire')}
-                className={`inline-flex items-center transition-colors whitespace-nowrap hover:text-amber-600 py-1.5 px-1 border-b-2 ${
-                  activeTab === 'pompage-solaire' ? 'text-amber-600 font-bold border-amber-500' : 'border-transparent'
+                className={`inline-flex items-center transition-colors whitespace-nowrap hover:text-slate-900 py-1.5 px-1 border-b-2 ${
+                  activeTab === 'pompage-solaire' ? 'text-slate-900 font-bold border-amber-400' : 'border-transparent'
                 }`}
               >
                 Pompes & Forages
@@ -316,8 +319,8 @@ export const Navbar: React.FC = () => {
 
               <button
                 onClick={() => setActiveTab('kits-solaires')}
-                className={`inline-flex items-center transition-colors whitespace-nowrap hover:text-amber-600 py-1.5 px-1 border-b-2 ${
-                  activeTab === 'kits-solaires' ? 'text-amber-600 font-bold border-amber-500' : 'border-transparent'
+                className={`inline-flex items-center transition-colors whitespace-nowrap hover:text-slate-900 py-1.5 px-1 border-b-2 ${
+                  activeTab === 'kits-solaires' ? 'text-slate-900 font-bold border-amber-400' : 'border-transparent'
                 }`}
               >
                 Kits & Stockage
@@ -325,8 +328,8 @@ export const Navbar: React.FC = () => {
 
               <button
                 onClick={() => setActiveTab('realisations')}
-                className={`inline-flex items-center transition-colors whitespace-nowrap hover:text-amber-600 py-1.5 px-1 border-b-2 ${
-                  activeTab === 'realisations' ? 'text-amber-600 font-bold border-amber-500' : 'border-transparent'
+                className={`inline-flex items-center transition-colors whitespace-nowrap hover:text-slate-900 py-1.5 px-1 border-b-2 ${
+                  activeTab === 'realisations' ? 'text-slate-900 font-bold border-amber-400' : 'border-transparent'
                 }`}
               >
                 Nos Réalisations
@@ -339,8 +342,8 @@ export const Navbar: React.FC = () => {
                   onClick={() => setRubriquesDropdownOpen(!rubriquesDropdownOpen)}
                   className={`inline-flex items-center gap-1 transition-colors whitespace-nowrap py-1.5 px-1.5 border-b-2 font-semibold cursor-pointer ${
                     rubriquesDropdownOpen
-                      ? 'text-amber-600 border-amber-500'
-                      : 'text-slate-700 hover:text-amber-600 border-transparent'
+                      ? 'text-slate-900 border-amber-400'
+                      : 'text-slate-700 hover:text-slate-900 border-transparent'
                   }`}
                   aria-expanded={rubriquesDropdownOpen}
                 >
@@ -592,7 +595,7 @@ export const Navbar: React.FC = () => {
             {/* Official SunLumin Catalog Banner inside Drawer */}
             <div
               onClick={() => { openSunLuminModal(); setMobileMenuOpen(false); }}
-              className="p-3.5 bg-gradient-to-r from-slate-950 to-amber-950 text-white rounded-xl cursor-pointer flex items-center justify-between border border-amber-500/30 shadow-xs"
+              className="p-3.5 bg-gradient-to-r from-[#041538] via-[#052B72] to-[#094F95] text-white rounded-xl cursor-pointer flex items-center justify-between border border-amber-400/35 shadow-xs"
             >
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-bold">

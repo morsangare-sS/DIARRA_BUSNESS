@@ -101,7 +101,7 @@ export const HomeView: React.FC = () => {
               }
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#041538] via-[#052B72]/88 to-[#052B72]/25" />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
@@ -150,9 +150,9 @@ export const HomeView: React.FC = () => {
             </div>
 
             {/* Quick Trust Checklist */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-slate-800/80 text-xs text-slate-300">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-white/15 text-xs text-slate-200">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Stocks immédiats Dakar &amp; Sénégal</span>
               </div>
               <div className="flex items-center gap-2">
@@ -160,7 +160,7 @@ export const HomeView: React.FC = () => {
                 <span>Garanties 2 à 25 ans certifiées usine</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Contact Direct Admin : WhatsApp, Email &amp; En ligne</span>
               </div>
             </div>
@@ -274,20 +274,25 @@ export const HomeView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {categories.map((cat) => {
+            {categories.map((cat, idx) => {
               const Icon = cat.icon;
+              const tileStyles = [
+                'bg-amber-50 group-hover:bg-amber-100 text-amber-700',
+                'bg-sky-50 group-hover:bg-sky-100 text-sky-700',
+                'bg-emerald-50 group-hover:bg-emerald-100 text-emerald-700'
+              ][idx % 3];
               return (
                 <div
                   key={cat.id}
                   onClick={() => setActiveTab(cat.id as any)}
-                  className="group bg-white p-6 rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
+                  className="group bg-white p-6 rounded-xl border border-slate-200 hover:border-slate-900/35 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
                 >
                   <div className="space-y-4">
-                    <div className="w-12 h-12 rounded-xl bg-amber-50 group-hover:bg-amber-100 text-amber-600 flex items-center justify-center transition-colors">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${tileStyles}`}>
                       <Icon className="w-6 h-6" />
                     </div>
                     <div>
-                      <h3 className="font-heading font-bold text-slate-900 text-base group-hover:text-amber-600 transition-colors">
+                      <h3 className="font-heading font-bold text-slate-900 text-base group-hover:text-sky-600 transition-colors">
                         {cat.titre}
                       </h3>
                       <p className="text-xs text-slate-600 mt-2 leading-relaxed">
@@ -309,7 +314,7 @@ export const HomeView: React.FC = () => {
             {/* SunLumin Official Technical Catalog Card (PDF & Solutions) */}
             <div
               onClick={openSunLuminModal}
-              className="bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950 text-white p-6 rounded-xl border border-amber-500/40 hover:border-amber-400 hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between group relative overflow-hidden"
+              className="bg-gradient-to-br from-[#041538] via-[#052B72] to-[#094F95] text-white p-6 rounded-xl border border-amber-400/40 hover:border-amber-400 hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between group relative overflow-hidden"
             >
               <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all pointer-events-none" />
 
@@ -522,12 +527,13 @@ export const HomeView: React.FC = () => {
 
       {/* 7. Call To Action Final */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-r from-amber-500 to-amber-600 rounded-2xl p-8 sm:p-12 text-slate-950 flex flex-col lg:flex-row items-center justify-between gap-8 shadow-xl">
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#041538] via-[#052B72] to-[#094F95] rounded-2xl p-8 sm:p-12 text-white flex flex-col lg:flex-row items-center justify-between gap-8 shadow-xl">
+          <div className="absolute top-0 inset-x-0 h-1 diarra-brand-bar" aria-hidden="true" />
           <div className="max-w-xl space-y-3">
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-slate-950">
+            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-white">
               Un projet d'éclairage public, de forage solaire ou d'autonomie ?
             </h2>
-            <p className="text-sm text-slate-900/90 leading-relaxed">
+            <p className="text-sm text-slate-200 leading-relaxed">
               Transmettez-nous vos besoins ou votre cahier des charges. Nos ingénieurs vous établissent une proposition technique chiffrée sous 48 heures ouvrées.
             </p>
           </div>
@@ -535,13 +541,13 @@ export const HomeView: React.FC = () => {
           <div className="flex flex-wrap items-center gap-4 shrink-0">
             <button
               onClick={() => setActiveTab('devis')}
-              className="px-6 py-3.5 bg-slate-950 hover:bg-slate-900 active:bg-slate-800 text-white font-bold text-sm rounded-xl transition-all shadow-md"
+              className="px-6 py-3.5 bg-amber-400 hover:bg-amber-300 active:bg-amber-500 text-slate-950 font-bold text-sm rounded-xl transition-all shadow-md"
             >
               Soumettre une demande de devis
             </button>
             <button
               onClick={() => setActiveTab('contact')}
-              className="px-6 py-3.5 bg-white hover:bg-slate-50 text-slate-950 font-bold text-sm rounded-xl border border-slate-300 transition-all shadow-sm"
+              className="px-6 py-3.5 bg-white hover:bg-slate-50 text-slate-900 font-bold text-sm rounded-xl transition-all shadow-sm"
             >
               Contacter nos agences
             </button>
@@ -576,7 +582,7 @@ export const HomeView: React.FC = () => {
             <div
               key={partner.name}
               title={partner.name}
-              className="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-center shadow-2xs hover:border-amber-300 hover:shadow-md transition-all"
+              className="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-center shadow-2xs hover:border-slate-900/40 hover:shadow-md transition-all"
             >
               <img
                 src={partner.src}
@@ -592,7 +598,7 @@ export const HomeView: React.FC = () => {
       {/* 9. Nos Certifications & Normes Qualité */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-10">
         <div className="text-center max-w-2xl mx-auto mb-8 space-y-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-amber-600 block">
+          <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700 block">
             Qualité &amp; Conformité Internationale
           </span>
           <h2 className="font-heading font-bold text-2xl sm:text-3xl text-slate-900">
@@ -613,7 +619,7 @@ export const HomeView: React.FC = () => {
             <div
               key={cert.name}
               title={cert.label}
-              className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col items-center justify-center gap-2 shadow-2xs hover:border-amber-300 hover:shadow-md transition-all"
+              className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col items-center justify-center gap-2 shadow-2xs hover:border-emerald-500/50 hover:shadow-md transition-all"
             >
               <img
                 src={cert.src}
