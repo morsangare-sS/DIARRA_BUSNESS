@@ -544,6 +544,86 @@ export const HomeView: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* 8. Nos Partenaires & Références */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6">
+        <div className="text-center max-w-2xl mx-auto mb-8 space-y-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-amber-600 block">
+            Confiance &amp; Réseau
+          </span>
+          <h2 className="font-heading font-bold text-2xl sm:text-3xl text-slate-900">
+            Nos Partenaires &amp; Références
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500">
+            Organisations et partenaires d'ingénierie associés aux projets fournis par notre équipe.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4 items-stretch">
+          {[
+            { name: 'UNOPS', src: './images/partners/partner-unops.png' },
+            { name: 'The World Bank', src: './images/partners/partner-world-bank.png' },
+            { name: 'Aramco', src: './images/partners/partner-aramco.png' },
+            { name: 'ABB', src: './images/partners/partner-abb.png' },
+            { name: 'Solera Elsewedy', src: './images/partners/partner-solera-elsewedy.png' },
+            { name: 'Vinci Elsewedy Electric', src: './images/partners/partner-vinci-elsewedy.png' },
+            { name: 'SCL — Société de Cultures Légumières', src: './images/partners/partner-scl.png' }
+          ].map((partner) => (
+            <div
+              key={partner.name}
+              title={partner.name}
+              className="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-center shadow-2xs hover:border-amber-300 hover:shadow-md transition-all"
+            >
+              <img
+                src={partner.src}
+                alt={partner.name}
+                loading="lazy"
+                className="w-full h-14 sm:h-16 object-contain"
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 9. Nos Certifications & Normes Qualité */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-10">
+        <div className="text-center max-w-2xl mx-auto mb-8 space-y-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-amber-600 block">
+            Qualité &amp; Conformité Internationale
+          </span>
+          <h2 className="font-heading font-bold text-2xl sm:text-3xl text-slate-900">
+            Nos Certifications &amp; Normes
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500">
+            Nos équipements et procédés répondent aux standards internationaux de sécurité, de performance et de fiabilité.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto items-stretch">
+          {[
+            { name: 'ISO', label: 'Norme ISO', src: './images/certifications/cert-iso.png' },
+            { name: 'CE', label: 'Conformité Européenne (CE)', src: './images/certifications/cert-ce.png' },
+            { name: 'NF', label: 'Norme Française (NF)', src: './images/certifications/cert-nf.png' },
+            { name: 'SGS', label: 'Contrôle & Inspection SGS', src: './images/certifications/cert-sgs.png' }
+          ].map((cert) => (
+            <div
+              key={cert.name}
+              title={cert.label}
+              className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col items-center justify-center gap-2 shadow-2xs hover:border-amber-300 hover:shadow-md transition-all"
+            >
+              <img
+                src={cert.src}
+                alt={cert.label}
+                loading="lazy"
+                className="w-full h-16 sm:h-20 object-contain"
+              />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                {cert.name}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };

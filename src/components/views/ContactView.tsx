@@ -95,6 +95,13 @@ export const ContactView: React.FC = () => {
                     abdou@sunluminsolar.com
                   </a>
                 </div>
+                <div className="flex items-start gap-2 pt-1">
+                  <Wrench className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-slate-900 block">Typical Support</span>
+                    <span className="font-medium text-slate-800">DIALux · Solar Sizing · Pole Configuration · BOQ · Tender Documents</span>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -106,7 +113,7 @@ export const ContactView: React.FC = () => {
                 className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1.5"
               >
                 <WhatsAppLogoIcon className="w-4 h-4" />
-                <span>WhatsApp direct (+86 138 1314 2896)</span>
+                <span>WhatsApp Abdou (Zhang) (+86 138 1314 2896)</span>
               </a>
             </div>
           </div>
@@ -151,27 +158,6 @@ export const ContactView: React.FC = () => {
                   <span>+86 186 5278 8505</span>
                 </a>
               </div>
-            </div>
-
-            <div className="p-3 rounded-lg bg-amber-50/70 border border-amber-200/80 text-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">Senegal Office</span>
-              <p className="text-slate-800">
-                Tel:{' '}
-                <a href="tel:+221771149539" className="font-mono font-semibold hover:text-amber-700">
-                  +221 77 114 9539
-                </a>
-              </p>
-              <p className="text-slate-800">
-                Email:{' '}
-                <a
-                  href="https://mail.google.com/mail/u/0/?view=cm&to=abdou@sunluminsolar.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium hover:text-amber-700"
-                >
-                  abdou@sunluminsolar.com
-                </a>
-              </p>
             </div>
 
             <div className="space-y-2.5 text-xs text-slate-600">
