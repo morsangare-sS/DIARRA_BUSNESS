@@ -197,17 +197,21 @@ export const ProductDiscussionModal: React.FC = () => {
 
             <a
               href={payload.mailtoUrl}
-              onClick={() =>
-                sendProductInquiryToAdmin({
-                  canal: 'email',
-                  product: activeDiscussionProduct,
-                  quantity: discussionQuantity,
-                  message: messageText || undefined,
-                  clientNom: currentClient?.nomComplet || guestNom || undefined,
-                  clientEmail: currentClient?.email || guestEmail || undefined,
-                  clientTelephone: currentClient?.telephone || guestTel || undefined
-                })
-              }
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                setTimeout(() => {
+                  sendProductInquiryToAdmin({
+                    canal: 'email',
+                    product: activeDiscussionProduct,
+                    quantity: discussionQuantity,
+                    message: messageText || undefined,
+                    clientNom: currentClient?.nomComplet || guestNom || undefined,
+                    clientEmail: currentClient?.email || guestEmail || undefined,
+                    clientTelephone: currentClient?.telephone || guestTel || undefined
+                  });
+                }, 50);
+              }}
               className="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] rounded-lg transition-colors flex items-center gap-1.5 shrink-0"
               title="Envoyer par Email avec la fiche produit & image"
             >

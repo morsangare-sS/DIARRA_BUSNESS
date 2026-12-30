@@ -210,7 +210,7 @@ export const CartCheckoutView: React.FC = () => {
     const content = `========================================================================
                       DIARRA ENERGIE & BUSINESS
               Solutions Solaires & Matériels Électriques
-          Siège : Route de la VDN, Immeuble Solaire R+3, Dakar
+          Siège : Route de la VDN TIWAOUNE PEULH
             Tél : +86 138 1314 2896 | abdou@sunluminsolar.com
             NINEA : 00984512  |  RCCM : SN.DKR.2024.B.18942
 ========================================================================
@@ -1672,7 +1672,7 @@ GARANTIES & CONDITIONS :
                 Solutions Solaires & Matériels Électriques
               </p>
               <p className="text-[10px] text-slate-500 leading-tight">
-                Km 4,5 Boulevard du Centenaire de la Commune de Dakar, Sénégal<br />
+                Route de la VDN TIWAOUNE PEULH, Sénégal<br />
                 Tél : +86 138 1314 2896 · E-mail : abdou@sunluminsolar.com<br />
                 NINEA : 00984512 · RCCM : SN.DKR.2024.B.18942
               </p>

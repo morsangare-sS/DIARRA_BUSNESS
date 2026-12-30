@@ -2938,9 +2938,13 @@ export const AdminView: React.FC = () => {
                         )}
                         {hasValidClientEmail && (
                           <a
-                            href={`mailto:${activeDisc.clientEmail}?subject=${encodeURIComponent(
+                            href={`https://mail.google.com/mail/u/0/?view=cm&to=${encodeURIComponent(
+                              activeDisc.clientEmail
+                            )}&su=${encodeURIComponent(
                               `Réponse DIARRA ENERGIE — ${activeDisc.produitReference?.nom || 'Votre demande'}`
                             )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors"
                           >
                             <EmailLogoIcon className="w-4 h-4" />

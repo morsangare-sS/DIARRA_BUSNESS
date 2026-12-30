@@ -7,6 +7,8 @@ import {
   Clock,
   Send,
   Building,
+  Factory,
+  Wrench,
   CheckCircle2
 } from 'lucide-react';
 import { EmailLogoIcon, WhatsAppLogoIcon } from '../common/BrandChannelIcons';
@@ -51,36 +53,52 @@ export const ContactView: React.FC = () => {
         </p>
       </div>
 
-      {/* Sénégal Agency Card */}
-      <div className="grid grid-cols-1 max-w-2xl">
+      {/* Offices Grid: Sénégal & Chine */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        {/* Sénégal Agency Card */}
         {COMPANY_CONTACTS.adresses.map((agence, i) => (
-          <div key={i} className="bg-white p-6 rounded-xl border border-slate-200 space-y-4 shadow-2xs">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold shrink-0">
-                <Building className="w-5 h-5" />
+          <div key={i} className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col justify-between gap-4 shadow-2xs">
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold shrink-0">
+                  <Building className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="font-heading font-bold text-base text-slate-900">{agence.pays}</h2>
+                  <span className="text-[11px] font-semibold text-emerald-700">Disponibilité immédiate dans les 14 régions du Sénégal</span>
+                </div>
               </div>
-              <div>
-                <h2 className="font-heading font-bold text-base text-slate-900">{agence.pays}</h2>
-                <span className="text-[11px] font-semibold text-emerald-700">Disponibilité immédiate dans les 14 régions du Sénégal</span>
+
+              <div className="space-y-3 text-xs text-slate-600 pt-1">
+                <div className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <span>{agence.adresse}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Phone className="w-4 h-4 text-amber-600 shrink-0" />
+                  <a href="tel:+221771149539" className="font-mono font-semibold text-slate-900 hover:text-amber-700">
+                    +221 77 114 9539
+                  </a>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Phone className="w-4 h-4 text-slate-400 shrink-0" />
+                  <span className="font-mono font-medium text-slate-700">{agence.telephone}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <EmailLogoIcon className="w-4 h-4" />
+                  <a
+                    href="https://mail.google.com/mail/u/0/?view=cm&to=abdou@sunluminsolar.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-900 font-medium hover:text-amber-700"
+                  >
+                    abdou@sunluminsolar.com
+                  </a>
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-600 pt-1">
-              <div className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <span>{agence.adresse}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-amber-600 shrink-0" />
-                <span className="font-mono font-semibold text-slate-900">{agence.telephone}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <EmailLogoIcon className="w-4 h-4" />
-                <span>abdou@sunluminsolar.com</span>
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-slate-100">
+            <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-4">
               <a
                 href="https://wa.me/8613813142896"
                 target="_blank"
@@ -93,6 +111,109 @@ export const ContactView: React.FC = () => {
             </div>
           </div>
         ))}
+
+        {/* Chine — Factory & International Support Card */}
+        <div className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col justify-between gap-4 shadow-2xs">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center font-bold shrink-0">
+                <Factory className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="font-heading font-bold text-base text-slate-900">Chine — Usine &amp; Bureau International</h2>
+                <span className="text-[11px] font-semibold text-slate-500">Gaoyou City, Jiangsu Province, P.R. China</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+              <div className="p-3 rounded-lg bg-slate-50 border border-slate-100 space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Email</span>
+                <a
+                  href="https://mail.google.com/mail/u/0/?view=cm&to=kathy@sunluminsolar.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-medium text-slate-900 hover:text-amber-700 break-all"
+                >
+                  <EmailLogoIcon className="w-4 h-4 shrink-0" />
+                  <span>kathy@sunluminsolar.com</span>
+                </a>
+              </div>
+
+              <div className="p-3 rounded-lg bg-slate-50 border border-slate-100 space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">WhatsApp / Mobile</span>
+                <a
+                  href="https://wa.me/8618652788505"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 font-mono font-semibold text-emerald-700 hover:text-emerald-800"
+                >
+                  <WhatsAppLogoIcon className="w-4 h-4 shrink-0" />
+                  <span>+86 186 5278 8505</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-lg bg-amber-50/70 border border-amber-200/80 text-xs space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">Senegal Office</span>
+              <p className="text-slate-800">
+                Tel:{' '}
+                <a href="tel:+221771149539" className="font-mono font-semibold hover:text-amber-700">
+                  +221 77 114 9539
+                </a>
+              </p>
+              <p className="text-slate-800">
+                Email:{' '}
+                <a
+                  href="https://mail.google.com/mail/u/0/?view=cm&to=abdou@sunluminsolar.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium hover:text-amber-700"
+                >
+                  abdou@sunluminsolar.com
+                </a>
+              </p>
+            </div>
+
+            <div className="space-y-2.5 text-xs text-slate-600">
+              <div className="flex items-start gap-2">
+                <MapPin className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-slate-900 block">Factory Address</span>
+                  <span>Building 5, Auto Parts Industrial Park, High-Tech Zone, Gaoyou City, Jiangsu Province, P.R. China</span>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2">
+                <Wrench className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-slate-900 block">Typical Support</span>
+                  <span className="font-medium text-slate-800">DIALux · Solar Sizing · Pole Configuration · BOQ · Tender Documents</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-4">
+            <a
+              href="https://wa.me/8618652788505"
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1.5"
+            >
+              <WhatsAppLogoIcon className="w-4 h-4" />
+              <span>WhatsApp Chine (+86 186 5278 8505)</span>
+            </a>
+            <a
+              href="https://mail.google.com/mail/u/0/?view=cm&to=kathy@sunluminsolar.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1.5"
+            >
+              <EmailLogoIcon className="w-4 h-4" />
+              <span>Écrire à Kathy</span>
+            </a>
+          </div>
+        </div>
       </div>
 
       {/* Form & Operating Hours */}
@@ -158,6 +279,7 @@ export const ContactView: React.FC = () => {
                     className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg"
                   >
                     <option value="Sénégal">Sénégal</option>
+                    <option value="Chine">Chine</option>
                   </select>
                 </div>
               </div>

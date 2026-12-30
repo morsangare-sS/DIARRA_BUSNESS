@@ -590,7 +590,12 @@ export const SunLuminCatalogModal: React.FC = () => {
                     </p>
                     <p>
                       <strong>Email Direct :</strong>{' '}
-                      <a href="mailto:abdou@sunluminsolar.com" className="text-amber-300 font-mono hover:underline">
+                      <a
+                        href="https://mail.google.com/mail/u/0/?view=cm&to=abdou@sunluminsolar.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-amber-300 font-mono hover:underline"
+                      >
                         abdou@sunluminsolar.com
                       </a>
                     </p>

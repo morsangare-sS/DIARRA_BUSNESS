@@ -3780,7 +3780,7 @@ export const DELIVERY_ZONES = [
     fraisBaseFCFA: 5000,
     delaiMoyen: '24h à 72h',
     contactSupport: '+86 138 1314 2896',
-    agenceLocale: 'Direction Générale Sénégal, VDN / Almadies, Dakar'
+    agenceLocale: 'Direction Générale Sénégal, Route de la VDN TIWAOUNE PEULH'
   }
 ];
 
@@ -3795,7 +3795,7 @@ export const COMPANY_CONTACTS = {
   adresses: [
     {
       pays: 'Sénégal (Siège National & Direction)',
-      adresse: 'Route de la VDN, Immeuble Solaire R+3, Dakar',
+      adresse: 'Route de la VDN TIWAOUNE PEULH',
       telephone: '+86 138 1314 2896'
     }
   ]

@@ -329,10 +329,12 @@ export const DiscussionChoiceModal: React.FC = () => {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
                 <a
                   href={payload.mailtoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs flex items-center justify-center gap-2"
                 >
                   <EmailLogoIcon className="w-4 h-4" />
-                  <span>Ouvrir aussi dans ma boîte mail</span>
+                  <span>Ouvrir dans Gmail</span>
                 </a>
                 <button
                   type="button"
@@ -417,16 +419,20 @@ export const DiscussionChoiceModal: React.FC = () => {
                 </button>
                 <a
                   href={payload.mailtoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => {
-                    sendProductInquiryToAdmin({
-                      canal: 'email',
-                      product: activeDiscussionProduct,
-                      quantity: discussionQuantity,
-                      message: customMessage || undefined,
-                      clientNom: clientNom || undefined,
-                      clientEmail: clientEmail || undefined,
-                      clientTelephone: clientTelephone || undefined
-                    });
+                    setTimeout(() => {
+                      sendProductInquiryToAdmin({
+                        canal: 'email',
+                        product: activeDiscussionProduct,
+                        quantity: discussionQuantity,
+                        message: customMessage || undefined,
+                        clientNom: clientNom || undefined,
+                        clientEmail: clientEmail || undefined,
+                        clientTelephone: clientTelephone || undefined
+                      });
+                    }, 50);
                   }}
                   className="py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5"
                 >

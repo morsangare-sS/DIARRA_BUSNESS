@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { buildGmailComposeUrl } from '../lib/gmail';
 import {
   Product,
   CartItem,
@@ -910,9 +911,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         whatsappUrl: `https://wa.me/${originPhone}?text=${encodeURIComponent(baseText)}`,
         emailSubject: 'Demande de renseignements — DIARRA ENERGIE & BUSINESS',
         emailBody: baseText,
-        mailtoUrl: `mailto:abdou@sunluminsolar.com?subject=${encodeURIComponent(
-          'Demande de renseignements — DIARRA ENERGIE & BUSINESS'
-        )}&body=${encodeURIComponent(baseText)}`
+        mailtoUrl: buildGmailComposeUrl(
+          'abdou@sunluminsolar.com',
+          'Demande de renseignements — DIARRA ENERGIE & BUSINESS',
+          baseText
+        )
       };
     }
 
@@ -977,9 +980,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       whatsappUrl: `https://wa.me/${originPhone}?text=${encodeURIComponent(whatsappText)}`,
       emailSubject,
       emailBody,
-      mailtoUrl: `mailto:abdou@sunluminsolar.com?subject=${encodeURIComponent(
-        emailSubject
-      )}&body=${encodeURIComponent(emailBody)}`
+      mailtoUrl: buildGmailComposeUrl(
+        'abdou@sunluminsolar.com',
+        emailSubject,
+        emailBody
+      )
     };
   };
 
