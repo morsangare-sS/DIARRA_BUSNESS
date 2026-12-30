@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { ProductCard } from '../common/ProductCard';
+import { PartnershipsGallery } from '../common/PartnershipsGallery';
 import {
   Sun,
   Lightbulb,
@@ -515,6 +516,9 @@ export const HomeView: React.FC = () => {
       </section>
 
 
+
+      {/* 6b. Partenariats Directs & Rencontres en Chine */}
+      <PartnershipsGallery />
 
       {/* 7. Call To Action Final */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
+import { PartnershipsGallery } from '../common/PartnershipsGallery';
 import {
   Shield,
   Zap,
@@ -174,6 +175,11 @@ export const AboutView: React.FC = () => {
             }}
           />
         </div>
+      </div>
+
+      {/* Partenariats Directs & Rencontres en Chine */}
+      <div className="pt-4">
+        <PartnershipsGallery />
       </div>
     </div>
   );
