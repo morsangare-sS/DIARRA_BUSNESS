@@ -6,12 +6,12 @@ interface IconProps {
 
 export const EmailLogoIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
   <span
-    className={`inline-flex items-center justify-center overflow-hidden rounded-sm bg-white p-[1px] shrink-0 ${className}`}
+    className={`inline-flex items-center justify-center overflow-hidden rounded-full bg-white p-[1px] shrink-0 border border-slate-200/70 ${className}`}
   >
     <img
-      src="/assets/aistudio/image_5d6c8f90.png"
-      alt="Logo Email"
-      className="w-full h-full object-contain scale-105"
+      src="/assets/aistudio/favicon_emblem.png"
+      alt="DIARRA ENERGIE & BUSINESS"
+      className="w-full h-full object-contain"
     />
   </span>
 );

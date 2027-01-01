@@ -319,9 +319,9 @@ export const AdminView: React.FC = () => {
         { label: 'SunLumin TYN-01 100W', url: './images/product_slm_tyn_01_1791892182952.jpg' },
         { label: 'SunLumin TYN-02 150W', url: './images/product_slm_tyn_02_1791892205558.jpg' },
         { label: 'Lampadaire Split Mât Séparé', url: './images/product_split_pole_1791891587682.jpg' },
-        { label: 'Sokoyo Coolex Haute Route', url: './images/product_sokoyo_coolex_1791894551466.jpg' },
-        { label: 'Sokoyo Intense Autoroute', url: './images/product_sokoyo_intense_1791894591590.jpg' },
-        { label: 'Sokoyo Lumo Éco-Voie', url: './images/product_sokoyo_lumo_1791894571096.jpg' },
+        { label: 'Coolex Haute Route', url: './images/product_sokoyo_coolex_1791894551466.jpg' },
+        { label: 'Intense Autoroute', url: './images/product_sokoyo_intense_1791894591590.jpg' },
+        { label: 'Lumo Éco-Voie', url: './images/product_sokoyo_lumo_1791894571096.jpg' },
         { label: 'Projecteur LED Industriel', url: './images/product_projecteur_led_indus_1791969759701.jpg' },
         { label: 'Lampadaire Électrique Urbain', url: './images/product_lampadaire_electrique_1791969743726.jpg' }
       ]

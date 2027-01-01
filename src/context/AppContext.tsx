@@ -523,6 +523,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // 1. Products state - Persist all admin changes (prices, images, specs, stock)
   const [products, setProducts] = useState<Product[]>(() => {
+    const cleanBrand = (val?: string) =>
+      val ? val.replace(/DEB-SOKOYO-/gi, 'DEB-').replace(/\s*de\s+Sokoyo\b/gi, '').replace(/\bSokoyo\s*/gi, '').replace(/\s{2,}/g, ' ').trim() : val;
     try {
       const saved = localStorage.getItem('deb_products');
       if (saved) {
@@ -530,8 +532,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const parsedMap = new Map(parsed.map((p) => [p.id, p]));
         const synced = INITIAL_PRODUCTS.map((ip) => {
           const savedItem = parsedMap.get(ip.id);
-          // savedItem properties take precedence over default hardcoded ip
-          return savedItem ? { ...ip, ...savedItem } : ip;
+          if (!savedItem) return ip;
+          const merged: Product = { ...ip, ...savedItem };
+          merged.reference = cleanBrand(merged.reference) || ip.reference;
+          merged.nom = cleanBrand(merged.nom) || ip.nom;
+          merged.descriptionCourte = cleanBrand(merged.descriptionCourte) || ip.descriptionCourte;
+          merged.descriptionDetaillee = cleanBrand(merged.descriptionDetaillee) || ip.descriptionDetaillee;
+          if (merged.specs?.garantie) {
+            merged.specs = { ...merged.specs, garantie: cleanBrand(merged.specs.garantie) || ip.specs.garantie };
+          }
+          return merged;
         });
         const customAdded = parsed.filter((p) => !INITIAL_PRODUCTS.some((ip) => ip.id === p.id));
         return [...synced, ...customAdded];
