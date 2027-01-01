@@ -3789,12 +3789,7 @@ export const COMPANY_CONTACTS = {
   slogan: 'L’Excellence de l’Énergie Solaire & de l’Éclairage Public au Sénégal',
   emailCommercial: 'abdou@diarraenergiebtp.com',
   emailDevis: 'abdou@diarraenergiebtp.com',
-  emailsSenegal: [
-    'abdou@diarraenergiebtp.com',
-    'alhasane@diarraenergiebtp.com',
-    'ibrahima@diarraenergiebtp.com',
-    'ibrahimambaye@diarraenergiebtp.com'
-  ],
+  emailsSenegal: ['abdou@diarraenergiebtp.com'],
   emailsChine: ['kathy@diarraenergiebtp.com'],
   whatsappPrincipal: '+8613813142896',
   telephonePrincipal: '+86 138 1314 2896',

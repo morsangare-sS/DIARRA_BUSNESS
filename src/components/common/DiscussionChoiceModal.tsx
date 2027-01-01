@@ -18,9 +18,6 @@ import { buildGmailComposeUrl } from '../../lib/gmail';
 
 const PROFESSIONAL_RECIPIENTS = [
   { email: 'abdou@diarraenergiebtp.com', label: 'abdou@diarraenergiebtp.com — Sénégal (Direction)' },
-  { email: 'alhasane@diarraenergiebtp.com', label: 'alhasane@diarraenergiebtp.com — Sénégal (Direction)' },
-  { email: 'ibrahima@diarraenergiebtp.com', label: 'ibrahima@diarraenergiebtp.com — Sénégal (Direction)' },
-  { email: 'ibrahimambaye@diarraenergiebtp.com', label: 'ibrahimambaye@diarraenergiebtp.com — Sénégal (Direction)' },
   { email: 'kathy@diarraenergiebtp.com', label: 'kathy@diarraenergiebtp.com — Chine (Usine & International)' }
 ];
 
