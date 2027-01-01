@@ -211,7 +211,7 @@ export const CartCheckoutView: React.FC = () => {
                       DIARRA ENERGIE & BUSINESS
               Solutions Solaires & Matériels Électriques
           Siège : Route de la VDN TIWAOUNE PEULH
-            Tél : +86 138 1314 2896 | abdou@sunluminsolar.com
+            Tél : +86 138 1314 2896 | abdou@diarraenergiebtp.com
             NINEA : 00984512  |  RCCM : SN.DKR.2024.B.18942
 ========================================================================
                   TICKET DE CAISSE & REÇU DE PAIEMENT
@@ -1673,7 +1673,7 @@ GARANTIES & CONDITIONS :
               </p>
               <p className="text-[10px] text-slate-500 leading-tight">
                 Route de la VDN TIWAOUNE PEULH, Sénégal<br />
-                Tél : +86 138 1314 2896 · E-mail : abdou@sunluminsolar.com<br />
+                Tél : +86 138 1314 2896 · E-mail : abdou@diarraenergiebtp.com<br />
                 NINEA : 00984512 · RCCM : SN.DKR.2024.B.18942
               </p>
 

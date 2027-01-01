@@ -591,12 +591,12 @@ export const SunLuminCatalogModal: React.FC = () => {
                     <p>
                       <strong>Email Direct :</strong>{' '}
                       <a
-                        href="https://mail.google.com/mail/u/0/?view=cm&to=abdou@sunluminsolar.com"
+                        href="https://mail.google.com/mail/u/0/?view=cm&to=abdou@diarraenergiebtp.com"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-amber-300 font-mono hover:underline"
                       >
-                        abdou@sunluminsolar.com
+                        abdou@diarraenergiebtp.com
                       </a>
                     </p>
                     <p>
@@ -633,7 +633,17 @@ export const SunLuminCatalogModal: React.FC = () => {
                     <p><strong>Raison Sociale :</strong> SunLumin Solar Lighting Co., Limited</p>
                     <p><strong>Site Industriel :</strong> Building 5, Auto Parts Industrial Park, High-Tech Zone, Gaoyou City, Jiangsu Province, P.R. China</p>
                     <p><strong>Hotline Internationale :</strong> +86-18652788505</p>
-                    <p><strong>Email Global :</strong> kathy@sunluminsolar.com</p>
+                    <p>
+                      <strong>Email Global :</strong>{' '}
+                      <a
+                        href="https://mail.google.com/mail/u/0/?view=cm&to=kathy@diarraenergiebtp.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sky-700 font-mono hover:underline"
+                      >
+                        kathy@diarraenergiebtp.com
+                      </a>
+                    </p>
                     <p><strong>Certifications d'usine :</strong> ISO 9001, CE, RoHS, CB, IEC 60598</p>
                   </div>
 

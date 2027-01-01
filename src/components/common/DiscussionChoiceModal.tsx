@@ -14,6 +14,15 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import { EmailLogoIcon, WhatsAppLogoIcon } from './BrandChannelIcons';
+import { buildGmailComposeUrl } from '../../lib/gmail';
+
+const PROFESSIONAL_RECIPIENTS = [
+  { email: 'abdou@diarraenergiebtp.com', label: 'abdou@diarraenergiebtp.com — Sénégal (Direction)' },
+  { email: 'alhasane@diarraenergiebtp.com', label: 'alhasane@diarraenergiebtp.com — Sénégal (Direction)' },
+  { email: 'ibrahima@diarraenergiebtp.com', label: 'ibrahima@diarraenergiebtp.com — Sénégal (Direction)' },
+  { email: 'ibrahimambaye@diarraenergiebtp.com', label: 'ibrahimambaye@diarraenergiebtp.com — Sénégal (Direction)' },
+  { email: 'kathy@diarraenergiebtp.com', label: 'kathy@diarraenergiebtp.com — Chine (Usine & International)' }
+];
 
 export const DiscussionChoiceModal: React.FC = () => {
   const {
@@ -35,6 +44,7 @@ export const DiscussionChoiceModal: React.FC = () => {
   const [clientEmail, setClientEmail] = useState('');
   const [clientTelephone, setClientTelephone] = useState('');
   const [customMessage, setCustomMessage] = useState('');
+  const [selectedRecipient, setSelectedRecipient] = useState('abdou@diarraenergiebtp.com');
 
   useEffect(() => {
     if (isDiscussionChoiceOpen) {
@@ -44,18 +54,35 @@ export const DiscussionChoiceModal: React.FC = () => {
       setClientEmail(currentClient?.email || '');
       setClientTelephone(currentClient?.telephone || '');
       setCustomMessage('');
+      setSelectedRecipient('abdou@diarraenergiebtp.com');
     }
   }, [isDiscussionChoiceOpen, currentClient, activeDiscussionProduct]);
 
   if (!isDiscussionChoiceOpen) return null;
 
   const currentDisplayPhone = '+86 138 1314 2896';
-  const adminEmail = 'abdou@sunluminsolar.com';
+  const adminEmail = 'abdou@diarraenergiebtp.com';
   const payload = buildProductContactPayload(
     activeDiscussionProduct,
     discussionQuantity,
     customMessage
   );
+  const fullEmailBody = [
+    payload.emailBody,
+    clientNom.trim() ? `Nom : ${clientNom.trim()}` : '',
+    clientTelephone.trim() ? `Téléphone / WhatsApp : ${clientTelephone.trim()}` : '',
+    clientEmail.trim() ? `Email client : ${clientEmail.trim()}` : ''
+  ]
+    .filter(Boolean)
+    .join('\n');
+  const selectedGmailUrl = buildGmailComposeUrl(
+    selectedRecipient,
+    payload.emailSubject,
+    fullEmailBody
+  );
+  const selectedMailtoUrl = `mailto:${selectedRecipient}?subject=${encodeURIComponent(
+    payload.emailSubject
+  )}&body=${encodeURIComponent(fullEmailBody.slice(0, 1200))}`;
 
   const handleWhatsAppClick = () => {
     sendProductInquiryToAdmin({
@@ -76,7 +103,7 @@ export const DiscussionChoiceModal: React.FC = () => {
       canal: 'email',
       product: activeDiscussionProduct,
       quantity: discussionQuantity,
-      message: customMessage || 'Demande directe par Email concernant cet équipement.',
+      message: `[Destinataire : ${selectedRecipient}] ${customMessage || 'Demande directe par Email concernant cet équipement.'}`,
       clientNom: clientNom || 'Client Email',
       clientEmail: clientEmail || 'Non renseigné',
       clientTelephone: clientTelephone || undefined
@@ -328,13 +355,20 @@ export const DiscussionChoiceModal: React.FC = () => {
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
                 <a
-                  href={payload.mailtoUrl}
+                  href={selectedGmailUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs flex items-center justify-center gap-2"
                 >
                   <EmailLogoIcon className="w-4 h-4" />
                   <span>Ouvrir dans Gmail</span>
+                </a>
+                <a
+                  href={selectedMailtoUrl}
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>App Mail / Mobile</span>
                 </a>
                 <button
                   type="button"
@@ -359,6 +393,21 @@ export const DiscussionChoiceModal: React.FC = () => {
                 >
                   ← Changer de canal
                 </button>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">Destinataire (Email professionnel) *</label>
+                <select
+                  value={selectedRecipient}
+                  onChange={(e) => setSelectedRecipient(e.target.value)}
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                >
+                  {PROFESSIONAL_RECIPIENTS.map((r) => (
+                    <option key={r.email} value={r.email}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -410,15 +459,8 @@ export const DiscussionChoiceModal: React.FC = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                <button
-                  type="submit"
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm"
-                >
-                  <EmailLogoIcon className="w-4 h-4" />
-                  <span>Envoyer par Email ({adminEmail})</span>
-                </button>
                 <a
-                  href={payload.mailtoUrl}
+                  href={selectedGmailUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => {
@@ -427,17 +469,38 @@ export const DiscussionChoiceModal: React.FC = () => {
                         canal: 'email',
                         product: activeDiscussionProduct,
                         quantity: discussionQuantity,
-                        message: customMessage || undefined,
+                        message: `[Destinataire : ${selectedRecipient}] ${customMessage || 'Demande directe par Email.'}`,
+                        clientNom: clientNom || undefined,
+                        clientEmail: clientEmail || undefined,
+                        clientTelephone: clientTelephone || undefined
+                      });
+                    }, 50);
+                    setEmailSentSuccess(true);
+                  }}
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm text-center"
+                >
+                  <EmailLogoIcon className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Envoyer à {selectedRecipient}</span>
+                </a>
+                <a
+                  href={selectedMailtoUrl}
+                  onClick={() => {
+                    setTimeout(() => {
+                      sendProductInquiryToAdmin({
+                        canal: 'email',
+                        product: activeDiscussionProduct,
+                        quantity: discussionQuantity,
+                        message: `[Destinataire : ${selectedRecipient}] ${customMessage || 'Demande directe par Email.'}`,
                         clientNom: clientNom || undefined,
                         clientEmail: clientEmail || undefined,
                         clientTelephone: clientTelephone || undefined
                       });
                     }, 50);
                   }}
-                  className="py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5"
+                  className="py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 shrink-0"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Via ma messagerie</span>
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>App Mail / Mobile</span>
                 </a>
               </div>
             </form>

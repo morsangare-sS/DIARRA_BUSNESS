@@ -246,7 +246,7 @@ export const TechnicalSpecModal: React.FC = () => {
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <EmailLogoIcon className="w-4 h-4" />
-                        <span>abdou@sunluminsolar.com</span>
+                        <span>abdou@diarraenergiebtp.com</span>
                       </span>
                       <span className="text-emerald-700 font-semibold">✓ Photo &amp; fiche envoyées automatiquement</span>
                     </div>
@@ -753,7 +753,7 @@ export const TechnicalSpecModal: React.FC = () => {
                 </span>
               </div>
               <p className="text-slate-300 leading-relaxed">
-                Contactez directement notre direction commerciale par WhatsApp (+86 138 1314 2896), Email (abdou@sunluminsolar.com) ou Messagerie en ligne pour obtenir votre proposition personnalisée, la disponibilité immédiate et la livraison partout au Sénégal.
+                Contactez directement notre direction commerciale par WhatsApp (+86 138 1314 2896), Email (abdou@diarraenergiebtp.com) ou Messagerie en ligne pour obtenir votre proposition personnalisée, la disponibilité immédiate et la livraison partout au Sénégal.
               </p>
             </div>
           </div>

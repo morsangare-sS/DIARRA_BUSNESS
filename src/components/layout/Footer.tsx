@@ -2,7 +2,7 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { COMPANY_CONTACTS } from '../../data/mockData';
 import { Phone, MapPin, Shield, Zap, CheckCircle2, Lock, ShieldCheck } from 'lucide-react';
-import { EmailLogoIcon, WhatsAppLogoIcon } from '../common/BrandChannelIcons';
+import { WhatsAppLogoIcon } from '../common/BrandChannelIcons';
 
 export const Footer: React.FC = () => {
   const { activeTab, setActiveTab } = useApp();
@@ -71,8 +71,14 @@ export const Footer: React.FC = () => {
                 <span>+86 138 1314 2896</span>
               </div>
               <div className="flex items-center gap-2 text-slate-300">
-                <EmailLogoIcon className="w-4 h-4" />
-                <span>abdou@sunluminsolar.com</span>
+                <a
+                  href="https://mail.google.com/mail/u/0/?view=cm&to=abdou@diarraenergiebtp.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-amber-400 transition-colors"
+                >
+                  abdou@diarraenergiebtp.com
+                </a>
               </div>
             </div>
 
@@ -94,12 +100,11 @@ export const Footer: React.FC = () => {
                   <span className="text-xs font-bold text-emerald-300 tracking-tight">WhatsApp Direct</span>
                 </a>
                 <a
-                  href="https://mail.google.com/mail/u/0/?view=cm&to=abdou@sunluminsolar.com"
+                  href="https://mail.google.com/mail/u/0/?view=cm&to=abdou@diarraenergiebtp.com"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 px-2.5 py-1.5 rounded-lg transition-colors"
                 >
-                  <EmailLogoIcon className="w-4 h-4" />
                   <span className="text-xs font-bold text-sky-300 tracking-tight">Email Direct</span>
                 </a>
                 <button

@@ -84,16 +84,27 @@ export const ContactView: React.FC = () => {
                   <Phone className="w-4 h-4 text-slate-400 shrink-0" />
                   <span className="font-mono font-medium text-slate-700">{agence.telephone}</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <EmailLogoIcon className="w-4 h-4" />
-                  <a
-                    href="https://mail.google.com/mail/u/0/?view=cm&to=abdou@sunluminsolar.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-slate-900 font-medium hover:text-amber-700"
-                  >
-                    abdou@sunluminsolar.com
-                  </a>
+                <div className="flex items-start gap-2">
+                  <EmailLogoIcon className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                      Emails Professionnels — Sénégal
+                    </span>
+                    <ul className="space-y-1">
+                      {COMPANY_CONTACTS.emailsSenegal.map((addr) => (
+                        <li key={addr}>
+                          <a
+                            href={`https://mail.google.com/mail/u/0/?view=cm&to=${addr}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-slate-900 font-medium hover:text-amber-700 hover:underline break-all"
+                          >
+                            {addr}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
                 <div className="flex items-start gap-2 pt-1">
                   <Wrench className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
@@ -136,13 +147,13 @@ export const ContactView: React.FC = () => {
               <div className="p-3 rounded-lg bg-slate-50 border border-slate-100 space-y-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Email</span>
                 <a
-                  href="https://mail.google.com/mail/u/0/?view=cm&to=kathy@sunluminsolar.com"
+                  href="https://mail.google.com/mail/u/0/?view=cm&to=kathy@diarraenergiebtp.com"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 font-medium text-slate-900 hover:text-amber-700 break-all"
                 >
                   <EmailLogoIcon className="w-4 h-4 shrink-0" />
-                  <span>kathy@sunluminsolar.com</span>
+                  <span>kathy@diarraenergiebtp.com</span>
                 </a>
               </div>
 
@@ -190,7 +201,7 @@ export const ContactView: React.FC = () => {
               <span>WhatsApp Chine (+86 186 5278 8505)</span>
             </a>
             <a
-              href="https://mail.google.com/mail/u/0/?view=cm&to=kathy@sunluminsolar.com"
+              href="https://mail.google.com/mail/u/0/?view=cm&to=kathy@diarraenergiebtp.com"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1.5"
@@ -343,9 +354,14 @@ export const ContactView: React.FC = () => {
             <p className="text-amber-900 leading-relaxed">
               Pour la consultation de dossiers techniques, DAO ou transmission de bordereaux de prix unitaires (BPU), adressez directement vos documents à :
             </p>
-            <p className="font-mono text-amber-950 font-bold pt-1">
-              abdou@sunluminsolar.com
-            </p>
+            <a
+              href="https://mail.google.com/mail/u/0/?view=cm&to=abdou@diarraenergiebtp.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block font-mono text-amber-950 font-bold pt-1 hover:underline"
+            >
+              abdou@diarraenergiebtp.com
+            </a>
           </div>
         </div>
       </div>

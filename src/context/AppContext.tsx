@@ -912,7 +912,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         emailSubject: 'Demande de renseignements — DIARRA ENERGIE & BUSINESS',
         emailBody: baseText,
         mailtoUrl: buildGmailComposeUrl(
-          'abdou@sunluminsolar.com',
+          'abdou@diarraenergiebtp.com',
           'Demande de renseignements — DIARRA ENERGIE & BUSINESS',
           baseText
         )
@@ -981,7 +981,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       emailSubject,
       emailBody,
       mailtoUrl: buildGmailComposeUrl(
-        'abdou@sunluminsolar.com',
+        'abdou@diarraenergiebtp.com',
         emailSubject,
         emailBody
       )
@@ -1048,7 +1048,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       params.canal === 'whatsapp'
         ? 'WhatsApp (+86 138 1314 2896)'
         : params.canal === 'email'
-        ? 'Email (abdou@sunluminsolar.com)'
+        ? 'Email (abdou@diarraenergiebtp.com)'
         : 'Messagerie En Ligne';
 
     const defaultText = prodToAttach

@@ -33,7 +33,7 @@ export const CGVView: React.FC = () => {
         <section className="space-y-2">
           <h2 className="font-bold text-slate-900 text-sm">3. Demandes Produits &amp; Modalités Commerciales</h2>
           <p>
-            Les tarifs, disponibilités et modalités de règlement sont établis directement par la direction commerciale et administrative de DIARRA ENERGIE &amp; BUSINESS suite aux demandes transmises via WhatsApp (+86 138 1314 2896), Email (abdou@sunluminsolar.com) ou Messagerie en ligne. Aucun paiement automatisé n&apos;est encaissé directement sur le catalogue client.
+            Les tarifs, disponibilités et modalités de règlement sont établis directement par la direction commerciale et administrative de DIARRA ENERGIE &amp; BUSINESS suite aux demandes transmises via WhatsApp (+86 138 1314 2896), Email (abdou@diarraenergiebtp.com) ou Messagerie en ligne. Aucun paiement automatisé n&apos;est encaissé directement sur le catalogue client.
           </p>
         </section>
 
@@ -78,7 +78,7 @@ export const PrivacyView: React.FC = () => {
         <section className="space-y-2">
           <h2 className="font-bold text-slate-900 text-sm">3. Droits des Utilisateurs</h2>
           <p>
-            Vous disposez d'un droit d'accès, de rectification et de suppression de vos données personnelles sur simple demande par e-mail à : <code>abdou@sunluminsolar.com</code>.
+            Vous disposez d'un droit d'accès, de rectification et de suppression de vos données personnelles sur simple demande par e-mail à : <code>abdou@diarraenergiebtp.com</code>.
           </p>
         </section>
       </div>
